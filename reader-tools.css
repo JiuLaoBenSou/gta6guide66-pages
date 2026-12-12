@@ -113,3 +113,11 @@
 @media print {
   .rt-active :is(.rt-bar,.rt-panel,.rt-mark,.rt-reveal) { display: none; }
 }
+
+.rt-active #fishing-hotspot-table .rt-line { align-items: center; flex-wrap: wrap; }
+.rt-active #fishing-hotspot-table .rt-mark { white-space: normal; }
+.rt-active #fishing-hotspot-table[hidden],
+.rt-active #fishing-hotspot-table tr[hidden] { display: none !important; }
+@media (max-width: 650px) {
+  .rt-active #fishing-hotspot-table .rt-cell { flex-direction: column; align-items: flex-start; gap: .6rem; }
+}

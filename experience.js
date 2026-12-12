@@ -145,13 +145,8 @@
   });
 
   const paths = {flamingos:'collectibles/cocaine-flamingos/',cards:'collectibles/card-sets/',dives:'collectibles/underwater-discoveries/',completion:'100-percent-completion/'};
-  // Use the directory or search index to detect new translations without probing the network.
-  const partial = ['it','ru','ko','es-es'].includes(locale);
-  const index = $('#guide-search-data')?.textContent || '';
-  function route(path) {
-    if(!partial || index.includes(prefix+path) || document.querySelector('main a[href$="'+prefix+path+'"]')) return prefix+path;
-    return (locale==='es-es'?'/es/':'/')+path;
-  }
+  // All core guide routes now have a local page.
+  function route(path) { return prefix + path; }
   const shortcuts=[
     [paths.flamingos,'125',collections.birds,collections.goal,'birds'],
     [paths.cards,'480',collections.deck,collections.sets,'cards'],
@@ -206,7 +201,13 @@
     container.replaceChildren();
     const loaded=getLibrary();
     const progress=[];
+    const extraNames = {"en":["fishing and Cal’s challenge","WAiNK landmark scans","AHOL street art locations","Messages in a Bottle"],"de":["Angeln: Cals Aufgabe","Fundorte für WAiNK-Scans","112 Fundorte für AHOL Street Art","Flaschenpost – Alle sechs Fundorte bei den Shoeless Keys"],"es":["Pesca y desafío de Cal en","Ubicaciones para escanear con WAiNK","112 puntos de arte urbano de AHOL","Mensajes en botellas de : las seis ubicaciones en Shoeless Keys"],"fr":["La pêche et le défi de Cal dans","Emplacements à scanner avec WAiNK","112 emplacements de l’art de rue AHOL","Bouteilles à la mer de  – Les six emplacements de Shoeless Keys"],"pt-br":["Pesca e desafio do Cal no","Locais para escanear com o WAiNK","112 pontos de arte de rua AHOL","Mensagens em garrafas no  – As seis localizações em Shoeless Keys"],"pl":["Wędkowanie i wyzwanie Cala w","Miejsca do zeskanowania przez WAiNK","112 obiektów sztuki ulicznej AHOL","Wiadomości w butelkach w  – Wszystkie sześć miejsc na Shoeless Keys"],"tr":["balıkçılık ve Cal’ın görevi","WAiNK ile taranacak konumlar","112 AHOL sokak sanatı konumu","Şişedeki Mesajlar – Shoeless Keys’te Altı Konum"],"zh-hans":["钓鱼与卡尔的挑战","WAiNK 地标扫描路线","AHOL 街头艺术的 112 个位置","漂流瓶攻略｜Shoeless Keys 全部 6 瓶位置"],"zh-hant":["釣魚和卡爾的挑戰","WAiNK 地標掃描路線","AHOL 街頭藝術的 112 個地點","漂流瓶攻略｜Shoeless Keys 6 瓶全收集路線"],"ja":["の釣りとカルの依頼","WAiNKでスキャンする地名と目印","AHOLストリートアートの場所","ボトルメッセージ攻略｜Shoeless Keysの全6か所"],"it":["Dove pescare e come superare la sfida di Cal","Dove effettuare le scansioni WAiNK","Dove trovare le opere di AHOL","Dove raccogliere i sei messaggi in bottiglia"],"ko":["어종별 낚시터와 칼의 도전 과제","WAiNK 스캔 대상과 추천 경로","AHOL 작품 찾기와 스캔 방법","병에 담긴 편지 수집 경로"],"ru":["Места для рыбалки и испытание Кэла","Маршрут для сканирования WAiNK","Где найти уличные работы AHOL","Маршрут за посланиями в бутылках"],"es-es":["Pesca y desafío de Cal en","Ubicaciones para escanear con WAiNK","112 puntos de arte urbano de AHOL","Las seis botellas con mensaje de Shoeless Keys"]}[locale];
     const guides = [
+      ['fishing','fishing/',extraNames[0]],
+      ['waink','collectibles/waink-locations/',extraNames[1]],
+      ['ahol','collectibles/ahol-street-art/',extraNames[2]],
+      ['bottles','collectibles/messages-in-a-bottle/',extraNames[3]],
+
       ['flamingos',paths.flamingos,collections.flamingos],
       ['cards',paths.cards,collections.cards],
       ['dives',paths.dives,collections.dives],

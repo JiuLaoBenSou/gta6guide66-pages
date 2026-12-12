@@ -1,6 +1,6 @@
 // Keep the published article and its deep links usable without JavaScript.
 (() => {
-  const route = location.pathname.match(/^\/(?:(zh-hans|zh-hant|es-es|es|pt-br|ko|it|de|fr|pl|ja|tr|ru)\/)?(collectibles\/(?:cocaine-flamingos|card-sets|underwater-discoveries)|campaign\/chapter-[0-5]|100-percent-completion)(?:\/(?:index\.html)?)?$/);
+  const route = location.pathname.match(/^\/(?:(zh-hans|zh-hant|es-es|es|pt-br|ko|it|de|fr|pl|ja|tr|ru)\/)?(collectibles\/(?:cocaine-flamingos|card-sets|underwater-discoveries|ahol-street-art|waink-locations|messages-in-a-bottle)|fishing|campaign\/chapter-[0-5]|100-percent-completion)(?:\/(?:index\.html)?)?$/);
   if (!route) return;
   const lang = route[1] || 'en';
   const path = '/' + route[2] + '/';
@@ -9,8 +9,15 @@
   const birds = path.endsWith('/cocaine-flamingos/');
   const cards = path.endsWith('/card-sets/');
   const dives = path.endsWith('/underwater-discoveries/');
+  const fishing = path === '/fishing/';
+  const waink = path.endsWith('/waink-locations/');
+  const art = path.endsWith('/ahol-street-art/');
+  const bottles = path.endsWith('/messages-in-a-bottle/');
+  const addition = fishing || waink || art || bottles;
+  const twoGoals = birds || waink;
   const table = cards || path.startsWith('/100-percent');
-  const group = chapter ? route[2].split('/')[1] : birds ? 'flamingos' : cards ? 'cards' : dives ? 'dives' : 'completion';
+  const group = chapter ? route[2].split('/')[1] : birds ? 'flamingos' : cards ? 'cards' : dives ? 'dives' :
+    fishing ? 'fishing' : waink ? 'waink' : art ? 'ahol' : bottles ? 'bottles' : 'completion';
   const body = document.querySelector('main .article-body');
   const list = birds ? body?.querySelector('#all-125-flamingos')?.parentElement : dives ? body?.querySelector('#all-underwater-discoveries')?.parentElement : body;
   if (!list || body.classList.contains('rt-active')) return;
@@ -35,29 +42,37 @@
   };
   const [progress, search, filters, tasks, unfinished, spoilers, all, story, full, reset, noResults, reveal, go, complete, onDevice, temporary, undo, markLabel, checked, found] =
     translations[lang === 'es-es' ? 'es' : lang].split('|');
-  const selector = birds ? 'li[id^="flamingo-stop-"]' : dives ? 'ol[start] > li' :
+  const selector = fishing ? '#fishing-hotspot-table tbody tr[id^="fish-"]' : waink ? 'section.waink-area ol > li[id]' :
+    art ? 'ul.ahol-locations > li[id^="art-"]' : bottles ? 'ol > li[id^="note-"]' :
+    birds ? 'li[id^="flamingo-stop-"]' : dives ? 'ol[start] > li' :
     cards ? 'tr.card-location' : table ? '.completion-table tbody tr' :
     prologue ? 'section#prologue' : 'section.mission-guide[id]';
   const rows = [...list.querySelectorAll(selector)].map((node, index) => {
-    const heading = node.querySelector(table ? 'th' : chapter ? 'h2' : 'strong') || (prologue ? make('strong', '', document.querySelector('h1').textContent) : null);
-    const region = birds || dives ? node.parentElement.previousElementSibling : null;
-    const county = region?.textContent.split('·')[0].trim() || '';
+    const heading = node.querySelector(table || fishing ? 'th' : chapter ? 'h2' : 'strong') || (prologue ? make('strong', '', document.querySelector('h1').textContent) : null);
+    const region = birds || dives || art ? node.parentElement.previousElementSibling : null;
+    const area = waink ? node.closest('section.waink-area') : null;
+    const county = (area?.querySelector('h2') || region)?.textContent.split('·')[0].trim() || '';
     const anchor = chapter && !prologue ? nav?.querySelector('a[href="#' + node.id + '"]') : null;
-    const section = table ? node.closest(cards ? 'details' : 'section') : null;
+    const section = table ? node.closest(cards ? 'details' : 'section') : area;
     const id = cards ? heading?.id : dives ? 'dive-stop-' + (index + 1) : table ? 'completion-item-' + (index + 1) : node.id;
     const title = heading?.textContent.trim() || '';
-    const text = normalize([county, section?.firstElementChild?.textContent || '', id, node.textContent].join(' '));
-    return { node, index, heading, region, county, anchor, text, id, number: index + 1, title, section };
+    const text = normalize([county, section?.firstElementChild?.textContent || '', id, node.dataset.originalTitle || "", node.textContent].join(' '));
+    // The game numbers the artworks and notes independently of our route order.
+    const number = art || bottles ? Number(id.split('-')[1]) : index + 1;
+    return { node, index, heading, region, county, anchor, text, id, number, title, section };
   });
   if (!rows.length || rows.some(row => !row.heading || !row.id || (chapter && !prologue && !row.anchor))) return;
   const byId = new Map(rows.map(row => [row.id, row]));
+  // Never write an incomplete checklist over the progress from another locale.
+  const expected = { fishing: 35, waink: 108, ahol: 112, bottles: 6 }[group];
+  if (addition && (byId.size !== rows.length || rows.length !== expected)) return;
   const regions = new Set(rows.map(row => row.region).filter(Boolean));
   const storageKey = 'gta6-guides:reader:v1:' + group;
   let local = true;
   let saved;
   try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch { local = false; }
   const done = new Set(Array.isArray(saved?.done) ? saved.done.filter(id => byId.has(id)) : []);
-  let target = birds && saved?.target !== 125 ? 100 : rows.length;
+  let target = twoGoals && saved?.target !== rows.length ? 100 : rows.length;
   let cursor = byId.get(saved?.next)?.index ?? 0;
   const next = () => rows.find(row => row.index >= cursor && !done.has(row.id)) || rows.find(row => !done.has(row.id));
   function make(tag, cls, text) {
@@ -109,19 +124,25 @@
   const hint = make('div', 'rt-hint');
   counter.setAttribute('aria-live', 'polite');
   hint.append(counter, storage);
-  if (birds) {
+  if (birds || waink || art) {
+    const allObjects = {
+      en:'All objects', 'zh-hans':'全部物品', 'zh-hant':'全部物品', es:'Todos los objetos',
+      'pt-br':'Todos os objetos', it:'Tutti gli oggetti', ko:'모든 물건', ru:'Все предметы',
+      de:'Alle Objekte', fr:'Tous les objets', pl:'Wszystkie przedmioty', ja:'全オブジェクト', tr:'Tüm nesneler'
+    };
     counties.setAttribute('aria-label', filters);
-    counties.add(new Option(all, ''));
-    for (const county of new Set(rows.map(row => row.county))) counties.add(new Option(county, county));
-    for (const n of [100, 125]) {
-      goals.append(button('rt-goal', n === 100 ? story : full, () => {
+    counties.add(new Option(art ? allObjects[lang === 'es-es' ? 'es' : lang] : all, ''));
+    for (const county of new Set(rows.map(row => row.county))) if (county) counties.add(new Option(county, county));
+    if (twoGoals) for (const n of [100, rows.length]) {
+      goals.append(button('rt-goal', n === 100 ? story : full.replace('125', String(n)), () => {
         target = n;
         save();
         render();
       }));
     }
-    controls.append(goals, counties, label);
-    for (const link of nav?.querySelectorAll('a') || []) if ([...regions].some(r => '#' + r.id === link.hash)) link.hidden = true;
+    if (twoGoals) controls.append(goals);
+    controls.append(counties, label);
+    if (birds) for (const link of nav?.querySelectorAll('a') || []) if ([...regions].some(r => '#' + r.id === link.hash)) link.hidden = true;
   } else controls.append(label);
   const directory = make('details', 'rt-directory');
   const summary = make('summary', 'rt-summary', tasks);
@@ -158,6 +179,18 @@
   if (chapter && !prologue) rows.at(-1).node.after(unlock);
   const sections = new Set(rows.map(row => row.section).filter(Boolean));
   for (const region of regions) region.nextElementSibling.classList.add('rt-stops');
+  const lead = [];
+  if (addition) {
+    const first = fishing ? body.querySelector('#fishing-hotspots') || rows[0].node.closest('table') :
+      waink ? rows[0].section : art ? rows[0].region : rows[0].node.parentElement;
+    if (first.parentElement === body) {
+      for (const item of body.children) {
+        if (item === first) break;
+        if (item !== bar && item !== panel && !item.hidden) lead.push(item);
+      }
+    }
+    for (const row of rows) if (!fishing) row.node.parentElement.classList.add('rt-stops');
+  }
   let filteringCards = false;
   const expanded = new Set();
   let revealed = -1;
@@ -205,14 +238,17 @@
     row.mark = mark;
     const line = make('div', 'rt-line');
     const num = make('span', 'rt-num', '#' + String(number).padStart(birds ? 3 : 2, '0'));
-    if (table) {
+    if (table || fishing) {
       line.append(num, mark);
       line.classList.add('rt-cell');
       heading.append(line);
       continue;
     }
     node.prepend(line);
-    line.append(num, heading, mark);
+    if (art || bottles) {
+      line.append(heading, mark);
+      if (art && line.nextElementSibling?.tagName === 'BR') line.nextElementSibling.remove();
+    } else line.append(num, heading, mark);
     if (birds || dives) {
       const desc = line.nextSibling;
       if (desc?.nodeType === Node.TEXT_NODE) desc.textContent = desc.textContent.replace(/^\s*·\s*/, '');
@@ -233,9 +269,9 @@
     resume.disabled = !pending;
     resume.textContent = pending ? go + ' ' + '#' + pending.number + ' →' : complete;
     storage.textContent = local ? onDevice : temporary;
-    if (birds) {
+    if (twoGoals) {
       goals.children[0].setAttribute('aria-pressed', target === 100);
-      goals.children[1].setAttribute('aria-pressed', target === 125);
+      goals.children[1].setAttribute('aria-pressed', target === rows.length);
     }
     const query = normalize(input.value);
     const numeric = query.match(!chapter ? /^(?:第|火烈鸟|紅鶴|flamingo)?(\d{1,3})(?:只火烈鸟|隻紅鶴|只|号|號|番|번)?$/ : /^(?:第)?(\d{1,2})(?:项|个任务)?$/);
@@ -273,7 +309,17 @@
       region.nextElementSibling.hidden = region.hidden;
     }
     const filtering = Boolean(query || counties.value || filter.checked);
-    if (table) {
+    if (addition) {
+      for (const item of lead) item.hidden = filtering;
+      if (waink) for (const section of sections) {
+        section.hidden = !rows.some(row => row.section === section && !row.node.hidden);
+      }
+      if (fishing) {
+        const grid = rows[0].node.closest('table');
+        grid.hidden = !count;
+        if (grid.nextElementSibling?.classList.contains('spot-by')) grid.nextElementSibling.hidden = !count;
+      }
+    } else if (table) {
       if (cards && filtering && !filteringCards) {
         expanded.clear();
         for (const section of sections) if (section.open) expanded.add(section);
@@ -335,7 +381,7 @@
     try { other = JSON.parse(event.newValue); } catch { return; }
     done.clear();
     if (Array.isArray(other?.done)) for (const id of other.done) if (byId.has(id)) done.add(id);
-    target = birds && other?.target !== 125 ? 100 : rows.length;
+    target = twoGoals && other?.target !== rows.length ? 100 : rows.length;
     cursor = byId.get(other?.next)?.index ?? 0;
     if (chapter) filter.checked = other?.spoilers === true;
     render();
