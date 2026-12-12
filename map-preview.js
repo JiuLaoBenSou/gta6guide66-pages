@@ -33,6 +33,7 @@ function redirectMapLanguage() {
 const viewport = map.querySelector('.map-viewport');
 const image = map.querySelector('.map-image');
 const raster = image.querySelector('img');
+raster.draggable = false;
 const detailLayer = image.querySelector('.map-detail-tiles');
 const markers = image.querySelector('.map-markers');
 const list = map.querySelector('.map-places');
@@ -75,8 +76,7 @@ const detailLevels = [
 const detailTiles = new Map();
 const pendingDetailTiles = new Map();
 let visibleDetailTiles = [];
-let priorityTileId = null;
-let detailStartTimer = 0;
+const tileConcurrency = navigator.connection?.saveData ? 2 : 4;
 const pointers = new Map();
 const activeTypes = new Set(Object.keys(categories));
 const storageKey = 'gta6-guides:leonida-mapgenie:v1';
@@ -111,7 +111,7 @@ const width = () => atlasWidth * fit * zoom;
 const height = () => atlasHeight * fit * zoom;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const clampOffset = (value, excess) => clamp(value, Math.min(0, excess), Math.max(0, excess));
-const normalize = value => value.normalize('NFD').replace(/\p{Diacritic}|['’]/gu, '').toLowerCase().trim();
+const normalize = value => value.normalize('NFKD').toLowerCase().replace(/\p{Diacritic}|['’]/gu, '').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 
 function saveProgress() {
   try {
@@ -300,21 +300,10 @@ async function loadDetailTile({ id, x, y, size, density }, priority) {
 function loadVisibleDetailTiles() {
   const center = visibleDetailTiles[0];
   if (!center) return;
-  if (!detailTiles.has(center.id) && !pendingDetailTiles.has(center.id) && pendingDetailTiles.size < 4) {
-    loadDetailTile(center, 'high');
-    priorityTileId = center.id;
-    clearTimeout(detailStartTimer);
-    detailStartTimer = setTimeout(() => {
-      priorityTileId = null;
-      loadVisibleDetailTiles();
-    }, 160);
-  }
-  if (priorityTileId === center.id && !detailTiles.has(center.id)) return;
-
   for (const tile of visibleDetailTiles) {
-    if (pendingDetailTiles.size >= 4) break;
+    if (pendingDetailTiles.size >= tileConcurrency) break;
     if (detailTiles.has(tile.id) || pendingDetailTiles.has(tile.id)) continue;
-    loadDetailTile(tile, 'low');
+    loadDetailTile(tile, tile === center ? 'high' : 'low');
   }
 }
 
@@ -357,7 +346,11 @@ function drawDetailTiles(scale = fit * zoom, viewLeft = left, viewTop = top) {
   }
   for (const [id, tile] of detailTiles) {
     if (displayed.has(id)) {
-      if (tile && !tile.isConnected) detailLayer.append(tile);
+      if (tile && !tile.isConnected) {
+        detailLayer.append(tile);
+        detailTiles.delete(id);
+        detailTiles.set(id,tile);
+      }
       continue;
     }
     tile?.remove();
@@ -371,6 +364,7 @@ function drawDetailTiles(scale = fit * zoom, viewLeft = left, viewTop = top) {
 
 function drawMarkers() {
   drawDetailTiles();
+  if (mapTouch && consumedTouch) return;
   const groups = new Map();
   const cell = 46;
   const scaledWidth = width();
@@ -482,14 +476,25 @@ function showPlace(record) {
 }
 
 function updateResults({ keepList = false } = {}) {
-  const terms = normalize(query.value).split(/\s+/).filter(Boolean);
+  clearTimeout(searchTimer);
+  searchTimer = 0;
+  const phrase = normalize(query.value);
+  const terms = phrase.split(' ').filter(Boolean);
+  const compact = terms.join('');
+  const match = record => terms.every(term => record.search.includes(term)) ||
+    (compact.length > 1 && record.compact.includes(compact));
   const county = Number(countyFilter.value);
   results = records.filter(record => activeTypes.has(record.category)
     && (!county || record.county === county)
     && (visitFilter.value === 'all' || visited.has(record.id) === (visitFilter.value === 'visited'))
-    && terms.every(term => record.search.includes(term)));
+    && match(record));
   if (terms.length) {
-    const rank = record => terms.every(term => record.searchName.includes(term)) ? 0 : 1;
+    const rank = record => {
+      if (record.searchName === phrase || record.compact === compact) return 0;
+      if (record.searchName.startsWith(phrase + ' ')) return 1;
+      if (record.searchName.startsWith(phrase) || record.compact.startsWith(compact)) return 2;
+      return terms.every(term => record.searchName.includes(term)) ? 3 : 4;
+    };
     results.sort((a, b) => rank(a) - rank(b));
   }
   if (selected && !results.includes(selected)) showPlace(null);
@@ -541,9 +546,21 @@ function drawPresets(selectedName = '') {
   removePreset.disabled = !selectedName;
 }
 
-query.addEventListener('input', () => updateResults());
+let searchTimer = 0;
+function queueMapSearch() {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => updateResults(), 65);
+}
+query.addEventListener('input', event => {if (!event.isComposing) queueMapSearch()});
+query.addEventListener('compositionend', queueMapSearch);
 query.addEventListener('keydown', event => {
-  if (event.key === 'Enter' && results.length) selectRecord(results[0], true);
+  if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
+  event.preventDefault();
+  if (searchTimer) updateResults();
+  if (results.length) {
+    if (smallScreen.matches) query.blur();
+    selectRecord(results[0], true);
+  }
 });
 visitFilter.addEventListener('change', () => updateResults());
 countyFilter.addEventListener('change', () => updateResults());
@@ -700,7 +717,99 @@ function startDragging() {
 
 viewport.addEventListener('dragstart', event => event.preventDefault());
 
+let mapTouch = null;
+let consumedTouch = false;
+const touchEvents = 'ontouchstart' in window || typeof TouchEvent !== 'undefined';
+// A marker may be replaced by a cluster during the gesture. Keep its touch ID alive.
+const mapTouchIds = new Set();
+function mapTouches(event) {
+  for (const point of Array.from(event.changedTouches)) {
+    if (event.type === 'touchstart') mapTouchIds.add(point.identifier);
+    else if (event.type !== 'touchmove') mapTouchIds.delete(point.identifier);
+  }
+  return Array.from(event.touches).filter(point => mapTouchIds.has(point.identifier));
+}
+function touchSample(touches) {
+  const a = touches[0], b = touches[1] || a;
+  return { x: (a.clientX+b.clientX)/2, y: (a.clientY+b.clientY)/2,
+    span: Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY) };
+}
+function startMapTouch(event) {
+  const points = mapTouches(event);
+  if (points.length === 1) {
+    consumedTouch = false;
+    skipClick = false;
+    stopMotion();
+  }
+  const expanded = map.classList.contains('map-expanded');
+  if (!points.length || points.length > 2 || (points.length === 1 && !expanded)) {
+    mapTouch = null;
+    return;
+  }
+  const s = touchSample(points);
+  const box = viewport.getBoundingClientRect();
+  mapTouch = { ...s, count: points.length, left: box.left, top: box.top, initialZoom: zoom, pinch: false };
+  if (points.length === 2) {
+    if (event.cancelable) event.preventDefault();
+    skipClick = consumedTouch = true;
+  }
+}
+function moveMapTouch(event) {
+  if (!mapTouch || !event.cancelable) return;
+  const touches = mapTouches(event);
+  if (touches.length !== mapTouch.count) return;
+  event.preventDefault();
+  const s = touchSample(touches);
+  const g = mapTouch;
+  if (!consumedTouch && Math.hypot(s.x-g.x, s.y-g.y) < 5) return;
+  skipClick = consumedTouch = true;
+  // Ignore small, unintentional changes of span during a parallel pan.
+  if (g.count === 2 && g.span > 1) {
+    const dead = Math.max(7, Math.min(16, g.span * .065));
+    if (!g.pinch && Math.abs(s.span-g.span) > dead) {
+      g.pinch = true;
+      g.span += Math.sign(s.span-g.span) * dead;
+    }
+    if (g.pinch) {
+      const nextZoom = clamp(g.initialZoom * s.span / g.span, 1, zoomLimit);
+      const ratio = nextZoom / zoom;
+      const cx = g.x - g.left, cy = g.y - g.top;
+      left = cx - (cx-left)*ratio;
+      top = cy - (cy-top)*ratio;
+      zoom = zoomTarget = nextZoom;
+      if (zoom === 1 || zoom === zoomLimit) {
+        g.initialZoom = zoom;
+        g.span = Math.max(2, s.span);
+        g.pinch = false;
+      }
+    }
+  }
+  left += s.x-g.x;
+  top += s.y-g.y;
+  g.x=s.x; g.y=s.y;
+  keepInsideMap();
+  queuePose();
+  scheduleMarkers();
+}
+function endMapTouch(event) {
+  if (consumedTouch && event.cancelable) event.preventDefault();
+  mapTouch = null;
+  if (consumedTouch) {
+    clearTimeout(markerTimer);
+    markerTimer = 0;
+    drawMarkers();
+  }
+  // Lift both fingers before switching to single-finger map gestures.
+  if (!mapTouches(event).length) consumedTouch = false;
+}
+if (touchEvents) {
+  viewport.addEventListener('touchstart', startMapTouch, {passive:false});
+  viewport.addEventListener('touchmove', moveMapTouch, {passive:false});
+  viewport.addEventListener('touchend', endMapTouch, {passive:false});
+  viewport.addEventListener('touchcancel', endMapTouch);
+}
 viewport.addEventListener('pointerdown', event => {
+  if (touchEvents && event.pointerType === 'touch') return;
   if (event.button !== 0 || pointers.size === 2) return;
   stopMotion();
   if (!pointers.size) {
@@ -775,7 +884,7 @@ for (const control of map.querySelectorAll('[data-map-ui]')) control.hidden = fa
 async function loadLandmarks() {
   const initialPlace = new URL(location.href).searchParams.get('place');
   try {
-    const response = await fetch(map.dataset.landmarks);
+    const response = await fetch(map.dataset.landmarks, {priority:'high'});
     if (!response.ok) throw new Error('HTTP ' + response.status);
     const data = await response.json();
     records = data.map(([id, name, category, icon, x, y, county]) => {
@@ -783,7 +892,7 @@ async function loadLandmarks() {
       const countyName = county ? area : '';
       return { id, name, area: countyName, category, icon, x, y, county,
         unconfirmed: name.endsWith('?'),
-        search: normalize([name, countyName, categories[category], categorySearch[category]].join(' ')), searchName: normalize(name) };
+        search: normalize([name, countyName, categories[category], categorySearch[category]].join(' ')), searchName: normalize(name), compact: normalize(name).replaceAll(' ', '') };
     });
     byId = new Map(records.map(record => [record.id, record]));
     for (const id of visited) if (!byId.has(id)) visited.delete(id);
@@ -808,3 +917,5 @@ if (!redirectMapLanguage()) {
   syncPlaceLanguageLinks(new URL(location.href).searchParams.get('place'));
   loadLandmarks();
 }
+
+;(()=>{const q=document.querySelector("#map-query"),h=document.querySelector(".map-guide-hint");if(!q||!h)return;const check=()=>{h.hidden=!/flaming|flamenc|flamant|fenicott|火烈鸟|火烈鳥|紅鶴|フラミンゴ|플라밍고|фламинг/i.test(q.value)};q.addEventListener("input",check);check()})();

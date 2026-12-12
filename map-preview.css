@@ -112,3 +112,17 @@
   .map-expanded .map-results { max-height: 8rem; }
   .map-results { max-height: 20rem; padding-inline: .7rem; }
 }
+
+.map-viewport {touch-action:pan-y; -webkit-touch-callout:none;}
+.map-expanded .map-viewport {touch-action:none;}
+.map-viewport img {-webkit-user-drag:none; user-select:none;}
+.map-results,.map-filter-body {overscroll-behavior:contain;}
+@media (max-width:48rem) {
+  .map-tool #map-query,.map-notes textarea,.map-tool select {font-size:16px;}
+  .map-tool .map-controls button,.map-tool .map-place,.map-tool .map-filters button {min-height:44px;}
+  .map-tool .map-controls button {min-width:44px;}
+  .map-tool .map-filters button[aria-pressed=true] {border-inline-start:3px solid var(--mint);}
+  .map-tool .map-results,.map-tool:not(.map-expanded) .map-filter-body {overscroll-behavior:auto;}
+}
+
+.map-guide-hint{font-size:.875rem;padding:.65rem;border-left:2px solid var(--mint);background:#201829;line-height:1.5}.map-guide-hint[hidden]{display:none}

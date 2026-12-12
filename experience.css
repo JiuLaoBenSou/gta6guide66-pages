@@ -1,0 +1,132 @@
+/* Shared guide enhancements. The map keeps its own layout and gestures. */
+:root:not(:has(.map-tool)) { --vx-gold: #ffd17d; --canvas: #0f0b17; --line:#433149; }
+html:lang(zh-Hans):not(:has(.map-tool)) { --text: "Microsoft YaHei UI", "PingFang SC", sans-serif; }
+html:lang(zh-Hant):not(:has(.map-tool)) { --text: "PingFang TC", "Microsoft JhengHei", sans-serif; }
+html:is(:lang(zh),:lang(ko),:lang(ja)):not(:has(.map-tool)) :is(h1,h2,h3,.hero-copy h1,.article-head h1,.popular-card h3,.article-body h2,.home-popular h2,.home-quick h2) {
+  font-family: var(--text); font-weight: 800; line-height: 1.25; letter-spacing:-.025em; text-wrap:balance;
+}
+html:lang(zh) .hero-copy h1 { font-weight:900; }
+html:lang(zh) .article-body h2 {font-size:clamp(1.3rem,3.6vw,1.85rem)}
+html:lang(zh) .article-head h1 {font-size:clamp(1.75rem,4vw,3rem);max-width:100%}
+.site-header:has(.vx-menu) {background:var(--canvas)}
+.vx-menu,.vx-bookmark,.vx-library button {border:0;background:none;color:var(--mint);cursor:pointer;font:inherit}
+.vx-menu {display:none}
+.breadcrumbs {display:flex;align-items:center;justify-content:space-between;gap:.7rem}
+.vx-bookmark {display:flex;gap:.32rem;align-items:center;font-size:.89rem;flex:none;min-height:44px}
+.vx-bookmark[aria-pressed=true]{color:var(--pink)}
+.vx-bookmark[aria-pressed=true] svg {fill:currentColor}
+.home-showcase{position:relative;border:0;isolation:isolate;background:#1b1024;margin-top:1.1rem}
+.home-hero.home-hero-compact {padding:1.8rem 2.1rem 0;position:static;min-height:0}
+.home-hero .hero-art {z-index:-2;object-position:62% 60%}
+.home-hero::after{z-index:-1;background:linear-gradient(90deg,#120a1efa 0%,#160c21d9 25%,#190c2266 60%,transparent),linear-gradient(0deg,#160e21b0,transparent 60%)}
+.home-hero .hero-copy h1{font-size:clamp(3.1rem,5vw,4.8rem);line-height:1.1;letter-spacing:0}
+.home-hero .lead {font-size:1.04rem}
+.home-showcase .hero-lookup{position:relative;border:0;width:63%;padding:1.2rem 2.1rem 1.55rem;background:none}
+.home-showcase .hero-lookup input{background:#100b18e8;min-height:3.28rem;border-color:#c6a3b9}
+.home-showcase .hero-lookup .button{font-weight:800;min-width:5.2rem}
+.home-showcase .hero-lookup .search-examples{margin:.55rem 0 0}
+.home-showcase .hero-lookup #guide-search-results:not(:empty){border:1px solid var(--line);max-height:55vh;overflow:auto}
+.vx-map {position:absolute;bottom:1.55rem;right:2rem;width:28%;background:linear-gradient(95deg,#13132d 18%,#192548b0 56%,#08385808),url('/assets/leonida-v18-overview.webp') right 47%/55% auto no-repeat,#193453;display:flex;flex-direction:column;padding:.8rem 1.15rem;text-decoration:none;border-left:3px solid var(--mint);box-shadow:0 8px 23px #0e091f55}
+.vx-map small {color:var(--mint);font:700 .71rem var(--mono);letter-spacing:.2em}
+.vx-map strong{font-size:1.21rem;margin:.15rem 0}
+.vx-map span{font-size:.82rem}
+.vx-map:hover,.vx-stops a:hover{outline:1px solid var(--mint)}
+.vx-paths{display:flex;flex-wrap:wrap;align-items:center;column-gap:1.4rem;border-bottom:1px solid var(--line);padding:.3rem 0}
+.vx-paths a{font-size:.93rem;font-weight:bold;text-decoration:none;display:flex;align-items:center;gap:.46em;min-height:43px}
+.vx-paths a:before {content:'';width:7px;height:7px;transform:skew(-20deg);background:var(--pink)}
+.vx-paths a:nth-child(2):before{background:var(--peach)}.vx-paths a:nth-child(3):before{background:var(--mint)}.vx-paths a:nth-child(4):before{background:var(--vx-gold)}
+.vx-paths a:hover{color:var(--mint)}
+.vx-library:empty{display:none}.vx-library{padding:.75rem 0;border-bottom:1px solid var(--line)}
+.vx-library div{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;font-size:.9rem}
+.vx-library strong{color:var(--pink)}.vx-library a{color:var(--mint);padding:.42rem 0}
+.vx-library details {min-width:0;max-width:100%}
+.vx-library details a {display:block}
+.vx-library summary {padding:.5rem;color:var(--mint);cursor:pointer}
+.vx-library a,.vx-stops strong,.vx-stops small,.vx-map strong,.vx-story a,.popular-card h3 {overflow-wrap:anywhere}
+.vx-heading {gap:1rem}
+.vx-library button{font-size:.79rem;padding:.55rem 0;color:var(--muted);text-decoration:underline}
+.home-popular,.vx-hub {margin:1.6rem 0}
+.vx-heading {display:flex;align-items:baseline;justify-content:space-between}
+.vx-heading h2,.home-popular h2 {font-size:clamp(1.35rem,3vw,1.85rem)}
+.vx-heading a{color:var(--mint);font-size:.9rem}
+.popular-grid {gap:.8rem}
+.popular-card:first-child a {min-height:14rem}
+.popular-card:first-child h3 {font-size:clamp(2.1rem,3.4vw,3.3rem)}
+.popular-card:nth-child(n+4) a {background:transparent;border:0;border-top:1px solid var(--line)}
+.popular-card:nth-child(n+4) .popular-card-content {padding-left:0;padding-right:.3rem}
+.vx-stops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;margin:0 auto 1.85rem}
+.article-head+.vx-stops{max-width:56rem;margin-top:1.3rem}
+.vx-stops a{isolation:isolate;position:relative;display:flex;min-height:11.8rem;flex-direction:column;align-items:start;justify-content:end;padding:1.1rem;text-decoration:none;background-position:center;background-size:cover;border-top:3px solid var(--accent)}
+.vx-stops a:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(15deg,#100c1afa 3%,#100c1ae3 31%,#100c1a19 90%),linear-gradient(90deg,#100c1ad1,transparent)}
+.vx-stops span{color:var(--accent);font:3rem/1 var(--display);letter-spacing:.02em;transform:skew(-6deg)}
+.vx-stops strong{font-size:1.26rem;line-height:1.28;margin-top:.45rem}
+.vx-stops small{color:#f1e3ef;margin-top:.32rem}
+.vx-birds{--accent:var(--pink);background-image:url('/assets/screenshots/guide-steps/flamingo-la-perle.webp')}
+.vx-cards{--accent:var(--vx-gold);background-image:url('/assets/screenshots/guide-steps/card-flamingos-julian-gold.webp')}
+.vx-dives{--accent:var(--mint);background-image:url('/assets/screenshots/guide-steps/dive-discovery-01-map.webp')}
+.article-head {padding:1.65rem 0 1rem}
+.article-head .lead a {color:var(--mint)}
+.article-head.vx-collect{padding:1rem 0;border:0}
+.vx-collect h1{color:var(--vx-gold)}
+.article-body .guide-directory h2 {font-size:1.4rem;color:var(--vx-gold)}
+.vx-expand{cursor:zoom-in;display:block;border:0;padding:0;width:100%;background:transparent}
+.vx-expand img{display:block;max-width:100%;height:auto}
+.vx-zoom {padding:0;background:#100b18;border:1px solid #504559;color:var(--ink);max-width:96vw;max-height:96dvh}
+.vx-zoom::backdrop{background:#090611ec}.vx-zoom img{display:block;width:95vw;max-height:82dvh;object-fit:contain}
+.vx-zooming {overflow:hidden}
+.vx-zoom {overscroll-behavior:contain}
+.vx-zoom form {position:sticky;top:0;left:0;height:0;z-index:1}
+.vx-zoom img {cursor:zoom-in}
+.vx-zoom.vx-original img {max-width:none;max-height:none;width:auto;min-width:95vw;cursor:zoom-out}
+.vx-zoom p{margin:.75rem 1.2rem}.vx-zoom button{border:1px solid var(--pink);background:#190e22;color:white;font:1.6rem/1 var(--text);width:44px;height:44px;position:absolute;right:.4rem;top:.4rem;cursor:pointer}
+@media(max-width:760px){
+ .header-tools:has(.vx-menu){align-items:center;gap:.4rem}
+ .header-tools:has(.vx-menu)>a {font-size:0;gap:0;min-width:2rem;justify-content:center}
+ .header-tools:has(.vx-menu)>a svg.guide-icon{width:1.11rem;height:1.11rem}
+ .vx-menu{display:grid;place-items:center;min-width:2rem;min-height:2.75rem;padding:0}
+ .header-categories.vx-ready:not(.vx-expanded){display:none}
+ .header-categories.vx-expanded{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:.5rem 0}
+ .header-categories.vx-expanded a{min-width:0;overflow-wrap:anywhere;min-height:44px}
+ .header-brand-row:has(.vx-menu) {padding-block:.27rem}
+ .home-showcase{margin-top:.64rem}
+ .home-hero.home-hero-compact{padding:1.4rem 1rem .95rem}
+ .home-hero .hero-copy h1{font-size:clamp(2rem,9.8vw,3rem)}
+ .home-hero .hero-copy .lead{font-size:.91rem}
+ .home-hero .hero-art{object-position:66% center}
+ .home-showcase .hero-lookup{width:100%;padding:.3rem .86rem .9rem}
+ .home-showcase .hero-lookup input{min-height:2.9rem;font-size:1rem;min-width:0;padding-inline:.6rem}
+ .home-showcase .hero-lookup .button{min-width:auto;padding:.6rem .9rem}
+ .vx-map{position:relative;bottom:auto;right:auto;width:100%;padding:.59rem .85rem;display:flex;flex-direction:row;gap:.7rem;align-items:center;background-size:100% 100%,38% auto}
+ .vx-map small{display:none}.vx-map strong{font-size:1rem}.vx-map span{font-size:.8rem}
+ .vx-paths{gap:.25rem;justify-content:space-between}
+ .vx-paths a{font-size:clamp(.68rem,3.25vw,.85rem);min-height:38px}
+ .vx-paths a:before{width:4px;height:6px}
+ .home-popular{margin-top:.98rem}
+ .popular-grid{gap:.6rem}
+ .popular-card:first-child h3{font-size:1.64rem}
+ .popular-card:first-child a{min-height:9rem}
+ .popular-card:nth-child(n+2) h3{font-size:1.05rem}
+ .popular-card:nth-child(n+2) p{font-size:.84rem}
+ .popular-card:nth-child(n+4) .popular-card-content{padding:.65rem 0}
+ .vx-stops{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+ .vx-stops a{min-height:9.15rem;padding:.8rem}
+ .vx-stops a:first-child{grid-column:1/-1}
+ .vx-stops span{font-size:2.35rem}.vx-stops strong{font-size:1.12rem}.vx-stops small{font-size:.8rem}
+ .article-head{padding:.9rem 0}.article-head .lead{font-size:1rem}
+ .breadcrumbs{padding-top:.35rem}
+ .breadcrumbs li:last-child:not(:first-child){display:none}
+}
+@media(max-width:355px){.header-tools:has(.vx-menu){gap:.1rem}.vx-paths a:before{display:none}.popular-card:nth-child(n+2) h3{font-size:.95rem}}
+
+
+.home-showcase .home-hero.home-hero-compact {background:transparent;isolation:auto;}
+
+.vx-stops a.vx-birds:before{background:linear-gradient(90deg,#100c1af7 0%,#100c1aa6 32%,#100c1a22 55%),linear-gradient(0deg,#100c1aaa,transparent 60%)}
+@media (min-width:356px) and (max-width:500px){html:lang(zh-Hans) .vx-paths a{font-size:clamp(.76rem,3.65vw,.96rem)}}
+
+.vx-story{display:flex;flex-direction:column;background:linear-gradient(104deg,#1b262d,var(--panel) 64%);border:1px solid var(--line);border-left:3px solid var(--mint)}
+.popular-card.vx-story a{height:auto;background:none;border:none}
+.vx-story .popular-card-content{padding-bottom:0}
+.popular-card.vx-story .vx-prologue{color:var(--mint);align-items:center;padding:.25rem clamp(.65rem,1.5vw,1rem);min-height:40px;font-weight:bold;font-size:.9rem;margin-top:auto}
+.popular-card.vx-story a:hover{background-color:#ffffff08;text-decoration:underline}
+@media(min-width:980px){.vx-story .popular-card-content{padding-bottom:.25rem}.popular-card.vx-story .vx-prologue{align-self:flex-end}}
