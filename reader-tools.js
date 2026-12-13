@@ -178,6 +178,43 @@
   });
   if (chapter && !prologue) rows.at(-1).node.after(unlock);
   const sections = new Set(rows.map(row => row.section).filter(Boolean));
+  const cardGroups = cards ? Array.from(sections, section => ({
+    name: section.querySelector('summary').textContent.split('·')[0].trim(),
+    members: rows.filter(row => row.section === section)
+  })) : [];
+  const setLabels = {
+    en: 'Complete sets', 'zh-hans': '已集齐套数', 'zh-hant': '已集齊套數', ja: 'コンプリートしたセット',
+    de: 'Vollständige Sets', fr: 'Séries complètes', es: 'Colecciones completas', 'es-es': 'Colecciones completas',
+    'pt-br': 'Coleções completas', pl: 'Pełne zestawy', tr: 'Tamamlanan setler', it: 'Serie complete',
+    ko: '완성한 세트', ru: 'Полные наборы'
+  };
+  const setProgress = make('div', 'rt-sets');
+  const setCount = make('strong', 'rt-set-count');
+  const nearestSet = button('rt-nearest', '', () => jumpTo(nextCard));
+  let nextCard;
+  if (cardGroups.length) {
+    setProgress.append(setCount, nearestSet);
+    controls.after(setProgress);
+  }
+
+  function updateSets() {
+    let complete = 0;
+    let nearest;
+    for (const group of cardGroups) {
+      const missing = group.members.filter(row => !done.has(row.id));
+      if (!missing.length) complete++;
+      else if (!nearest || missing.length < nearest.missing.length) nearest = { group, missing };
+    }
+    const milestone = [3, 15, cardGroups.length].find(value => value > complete && value <= cardGroups.length);
+    setCount.textContent = `${setLabels[lang] || setLabels.en} ${complete}/${cardGroups.length}` + (milestone ? `  →  ${milestone}` : '  ✓');
+    nearestSet.hidden = !nearest;
+    nextCard = nearest?.missing[0];
+    if (nearest) {
+      const total = nearest.group.members.length;
+      nearestSet.textContent = `${nearest.group.name}  ${total - nearest.missing.length}/${total}  →  ${nextCard.title}`;
+    }
+  }
+
   for (const region of regions) region.nextElementSibling.classList.add('rt-stops');
   const lead = [];
   if (addition) {
@@ -261,6 +298,7 @@
     }
   }
   function render() {
+    if (cardGroups.length) updateSets();
     const pending = next();
     const goalReached = done.size >= target;
     score.textContent = (goalReached ? '✓ ' : '') + done.size + ' / ' + target;

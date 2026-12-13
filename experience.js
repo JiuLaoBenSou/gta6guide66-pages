@@ -155,7 +155,7 @@
   const tools=()=>'<nav class="vx-stops" aria-label="'+collections.collectibles+'">'+shortcuts.map(([url,num,name,hint,art])=>'<a class="vx-'+art+'" href="'+route(url)+'"><span>'+num+'</span><strong>'+name+' ↗</strong><small>'+hint+'</small></a>').join('')+'</nav>';
   if (page==='collectibles/') {
     $('.article-head')?.classList.add('vx-collect');
-    $('.article-head')?.insertAdjacentHTML('afterend',tools());
+    if (!$('.vx-stops')) $('.article-head')?.insertAdjacentHTML('afterend',tools());
     return;
   }
   const home=labels('lead map count chapter codes story start find club stash check requirements prologue',{
@@ -175,9 +175,9 @@
   });
   const chapter=n=>home.chapter.replace('#',lang.startsWith('zh')?'零一二三四五'[n]:n);
   $('.hero-copy .lead').textContent=home.lead;
-  main.insertAdjacentHTML('beforeend','<a class="vx-map" href="'+prefix+'map/"><small>LEONIDA</small><strong>'+home.map+' ↗</strong><span>'+home.count.replace('#',(2532).toLocaleString(document.documentElement.lang))+'</span></a>');
+  if (!$('.vx-map')) main.insertAdjacentHTML('beforeend','<a class="vx-map" href="'+prefix+'map/"><small>LEONIDA</small><strong>'+home.map+' ↗</strong><span>'+home.count.replace('#',(2532).toLocaleString(document.documentElement.lang))+'</span></a>');
   const links=[[route('campaign/chapter-1/'),chapter(1)],[prefix+'door-codes/',home.codes],[route(paths.cards),collections.cards],[route(paths.flamingos),collections.flamingos]];
-  main.insertAdjacentHTML('afterend','<div class="vx-library"></div><nav class="vx-paths" aria-label="'+ui.navigation+'">'+links.map(([url,title])=>'<a href="'+url+'">'+title+'</a>').join('')+'</nav>');
+  if (!$('.vx-paths')) main.insertAdjacentHTML('afterend','<div class="vx-library"></div><nav class="vx-paths" aria-label="'+ui.navigation+'">'+links.map(([url,title])=>'<a href="'+url+'">'+title+'</a>').join('')+'</nav>');
   const cards=[...document.querySelectorAll('.popular-card')];
   if (cards.length===6){
     cards[1].querySelector('h3').textContent=home.story;
@@ -195,7 +195,7 @@
     cards[4].querySelector('p').textContent=home.requirements;
     cards[4].querySelector('svg').innerHTML='<path d="M4 6l2 2 4-5M4 16l2 2 4-5M13 6h8M13 16h8"/>';
   }
-  $('.home-routes')?.insertAdjacentHTML('afterend','<section class="vx-hub"><div class="vx-heading"><h2>'+collections.collectibles+'</h2><a href="'+prefix+'collectibles/">'+collections.all+' ↗</a></div>'+tools()+'</section>');
+  if (!$('.vx-hub')) $('.home-routes')?.insertAdjacentHTML('afterend','<section class="vx-hub"><div class="vx-heading"><h2>'+collections.collectibles+'</h2><a href="'+prefix+'collectibles/">'+collections.all+' ↗</a></div>'+tools()+'</section>');
   function paintLibrary(){
     const container=$('.vx-library');
     container.replaceChildren();
