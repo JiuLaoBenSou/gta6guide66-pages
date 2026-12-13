@@ -37,7 +37,7 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4153958256787466" crossorigin="anonymous"></script>
   <link rel="icon" href="../../assets/site-icon.png" type="image/png" sizes="96x96">
   <link rel="stylesheet" href="/site.css?v=a1f2b1952620">
-  <link rel="stylesheet" href="/map-preview.css?v=fc50e5631944">
+  <link rel="stylesheet" href="/map-preview.css?v=d1944c060a8a">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -62,7 +62,7 @@
         <summary>地點篩選 <span class="map-progress"></span></summary>
         <div class="map-filter-body">
           <div class="map-filter-actions"><button type="button" data-map-filters="show">全部顯示</button><button type="button" data-map-filters="hide">全部隱藏</button>
-          <select aria-label="造訪狀態" data-map-visit><option value="all">所有地點</option><option value="open">尚未造訪</option><option value="visited">已造訪</option></select></div>
+          <select aria-label="造訪狀態" data-map-visit><option value="all">所有地點</option><option value="open">尚未造訪</option><option value="visited">已造訪</option><!-- collections --><option value="cards">地圖 · 未勾選地點 · 收藏卡套組</option><option value="waink">地圖 · 未勾選地點 · WAiNK 地點</option><!-- /collections --></select></div>
           <div class="map-filter-actions">
             <select aria-label="郡" data-map-county><option value="0">所有郡</option><option value="1">Mariana County</option><option value="2">Vice-Dale County</option><option value="3">Kelly County</option><option value="4">Leonard County</option><option value="5">Lummox County</option></select>
             <label class="map-borders-toggle"><input type="checkbox" data-map-borders> 顯示邊界</label>
@@ -155,7 +155,7 @@
           <div class="map-detail-heading"><span class="map-detail-icon" aria-hidden="true"></span><div><h2></h2><p class="map-place-category"></p></div></div>
           <p class="map-area"></p>
           <p class="map-uncertain" hidden>社群標記，尚未確認</p>
-          <div class="map-detail-actions"><label><input type="checkbox" data-map-complete> 標記為已造訪</label><button type="button" data-map-share>複製連結</button></div>
+          <!-- collections --><a data-checklist-back hidden>查看清單 →</a><!-- /collections --><div class="map-detail-actions"><label><input type="checkbox" data-map-complete> 標記為已造訪</label><button type="button" data-map-share>複製連結</button></div>
           <input type="url" class="map-share-url" aria-label="地點連結" readonly hidden>
           <details class="map-notes"><summary>我的備註</summary><textarea aria-label="此地點的個人備註" maxlength="500" rows="2" placeholder="儲存在此裝置上"></textarea></details>
         </section>
@@ -177,6 +177,6 @@
   </div></footer>
 
 
-  <script type="module" src="/map-preview.js?v=a99e43ea34af"></script>
+  <script type="module" src="/map-preview.js?v=0a9d9288c6b4"></script>
 </body>
 </html>

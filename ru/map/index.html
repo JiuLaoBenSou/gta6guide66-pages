@@ -37,7 +37,7 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4153958256787466" crossorigin="anonymous"></script>
   <link rel="icon" href="../../assets/site-icon.png" type="image/png" sizes="96x96">
   <link rel="stylesheet" href="/site.css?v=a1f2b1952620">
-  <link rel="stylesheet" href="/map-preview.css?v=fc50e5631944">
+  <link rel="stylesheet" href="/map-preview.css?v=d1944c060a8a">
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти к содержанию</a>
@@ -62,7 +62,7 @@
         <summary>Фильтры меток <span class="map-progress"></span></summary>
         <div class="map-filter-body">
           <div class="map-filter-actions"><button type="button" data-map-filters="show">Показать всё</button><button type="button" data-map-filters="hide">Скрыть всё</button>
-          <select aria-label="Статус посещения" data-map-visit><option value="all">Все места</option><option value="open">Не посещённые</option><option value="visited">Посещённые</option></select></div>
+          <select aria-label="Статус посещения" data-map-visit><option value="all">Все места</option><option value="open">Не посещённые</option><option value="visited">Посещённые</option><!-- collections --><option value="cards">Карта · неотмеченные места · Наборы карточек</option><option value="waink">Карта · неотмеченные места · Точки WAiNK</option><!-- /collections --></select></div>
           <div class="map-filter-actions">
             <select aria-label="Округ" data-map-county><option value="0">Все округа</option><option value="1">Mariana County</option><option value="2">Vice-Dale County</option><option value="3">Kelly County</option><option value="4">Leonard County</option><option value="5">Lummox County</option></select>
             <label class="map-borders-toggle"><input type="checkbox" data-map-borders> Показать границы</label>
@@ -155,7 +155,7 @@
           <div class="map-detail-heading"><span class="map-detail-icon" aria-hidden="true"></span><div><h2></h2><p class="map-place-category"></p></div></div>
           <p class="map-area"></p>
           <p class="map-uncertain" hidden>Место отмечено сообществом и пока не подтверждено</p>
-          <div class="map-detail-actions"><label><input type="checkbox" data-map-complete> Отметить посещение</label><button type="button" data-map-share>Копировать ссылку</button></div>
+          <!-- collections --><a data-checklist-back hidden>Открыть список →</a><!-- /collections --><div class="map-detail-actions"><label><input type="checkbox" data-map-complete> Отметить посещение</label><button type="button" data-map-share>Копировать ссылку</button></div>
           <input type="url" class="map-share-url" aria-label="Ссылка на место" readonly hidden>
           <details class="map-notes"><summary>Моя заметка</summary><textarea aria-label="Личная заметка об этом месте" maxlength="500" rows="2" placeholder="Сохраняется на этом устройстве"></textarea></details>
         </section>
@@ -177,6 +177,6 @@
   </div></footer>
 
 
-  <script type="module" src="/map-preview.js?v=a99e43ea34af"></script>
+  <script type="module" src="/map-preview.js?v=0a9d9288c6b4"></script>
 </body>
 </html>

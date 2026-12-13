@@ -436,8 +436,62 @@ function drawList(start = 0) {
   more.hidden = shown >= results.length;
 }
 
+// BEGIN COLLECTIONS
+// Reuse checklist IDs across languages. A visited map pin is not a pickup.
+const checklistPins = {"1091898":["cards","delights-dancers-card-14"],"1091919":["cards","nine1nine-dancers-card-22"],"1091920":["cards","nine1nine-dancers-card-9"],"1091921":["cards","nine1nine-dancers-card-16"],"1091862":["cards","jack-of-hearts-dancers-card-25"],"1091863":["cards","jack-of-hearts-dancers-card-17"],"1091864":["cards","jack-of-hearts-dancers-card-8"],"1091899":["cards","delights-dancers-card-18"],"1091922":["cards","nine1nine-dancers-card-19"],"1091923":["cards","nine1nine-dancers-card-28"],"1091924":["cards","nine1nine-dancers-card-15"],"1091865":["cards","jack-of-hearts-dancers-card-15"],"1091866":["cards","jack-of-hearts-dancers-card-32"],"1091867":["cards","jack-of-hearts-dancers-card-23"],"1091925":["cards","nine1nine-dancers-card-14"],"1091926":["cards","nine1nine-dancers-card-23"],"1091927":["cards","nine1nine-dancers-card-6"],"1091900":["cards","delights-dancers-card-6"],"1091901":["cards","delights-dancers-card-3"],"1091902":["cards","delights-dancers-card-15"],"1091903":["cards","delights-dancers-card-8"],"1091928":["cards","nine1nine-dancers-card-17"],"1091929":["cards","nine1nine-dancers-card-13"],"1091930":["cards","nine1nine-dancers-card-12"],"1091904":["cards","delights-dancers-card-11"],"1091868":["cards","jack-of-hearts-dancers-card-27"],"1091869":["cards","jack-of-hearts-dancers-card-13"],"1091870":["cards","jack-of-hearts-dancers-card-6"],"1091905":["cards","delights-dancers-card-12"],"1091871":["cards","jack-of-hearts-dancers-card-31"],"1091872":["cards","jack-of-hearts-dancers-card-24"],"1091873":["cards","jack-of-hearts-dancers-card-11"],"1091931":["cards","nine1nine-dancers-card-1"],"1091932":["cards","nine1nine-dancers-card-34"],"1091933":["cards","nine1nine-dancers-card-27"],"1091934":["cards","nine1nine-dancers-card-36"],"1091935":["cards","nine1nine-dancers-card-24"],"1091936":["cards","nine1nine-dancers-card-25"],"1091874":["cards","jack-of-hearts-dancers-card-22"],"1091875":["cards","jack-of-hearts-dancers-card-36"],"1091876":["cards","jack-of-hearts-dancers-card-14"],"1091906":["cards","delights-dancers-card-10"],"1091877":["cards","jack-of-hearts-dancers-card-28"],"1091878":["cards","jack-of-hearts-dancers-card-4"],"1091879":["cards","jack-of-hearts-dancers-card-35"],"1091907":["cards","delights-dancers-card-17"],"1091937":["cards","nine1nine-dancers-card-8"],"1091938":["cards","nine1nine-dancers-card-18"],"1091939":["cards","nine1nine-dancers-card-20"],"1091940":["cards","nine1nine-dancers-card-32"],"1091941":["cards","nine1nine-dancers-card-29"],"1091942":["cards","nine1nine-dancers-card-31"],"1091881":["cards","jack-of-hearts-dancers-card-29"],"1091882":["cards","jack-of-hearts-dancers-card-7"],"1091943":["cards","nine1nine-dancers-card-30"],"1091944":["cards","nine1nine-dancers-card-2"],"1091945":["cards","nine1nine-dancers-card-3"],"1091908":["cards","delights-dancers-card-9"],"1091883":["cards","jack-of-hearts-dancers-card-5"],"1091884":["cards","jack-of-hearts-dancers-card-18"],"1091885":["cards","jack-of-hearts-dancers-card-10"],"1091909":["cards","delights-dancers-card-16"],"1091946":["cards","nine1nine-dancers-card-7"],"1091947":["cards","nine1nine-dancers-card-33"],"1091948":["cards","nine1nine-dancers-card-35"],"1091886":["cards","jack-of-hearts-dancers-card-34"],"1091887":["cards","jack-of-hearts-dancers-card-1"],"1091888":["cards","jack-of-hearts-dancers-card-12"],"1091910":["cards","delights-dancers-card-2"],"1091911":["cards","delights-dancers-card-5"],"1091912":["cards","delights-dancers-card-1"],"1091889":["cards","jack-of-hearts-dancers-card-19"],"1091890":["cards","jack-of-hearts-dancers-card-9"],"1091891":["cards","jack-of-hearts-dancers-card-26"],"1091949":["cards","nine1nine-dancers-card-21"],"1091950":["cards","nine1nine-dancers-card-26"],"1091951":["cards","nine1nine-dancers-card-10"],"1091913":["cards","delights-dancers-card-7"],"1091914":["cards","delights-dancers-card-13"],"1091892":["cards","jack-of-hearts-dancers-card-21"],"1091893":["cards","jack-of-hearts-dancers-card-3"],"1091894":["cards","jack-of-hearts-dancers-card-33"],"1091895":["cards","jack-of-hearts-dancers-card-2"],"1091896":["cards","jack-of-hearts-dancers-card-16"],"1091897":["cards","jack-of-hearts-dancers-card-30"],"1091691":["waink","curiosity-abismo-key-carcass"],"1091640":["waink","curiosity-anti-sugar-residence"],"1091636":["waink","vice-city-14"],"1091637":["waink","mariana-2"],"1091655":["waink","curiosity-beach-party-site"],"1091639":["waink","mariana-21"],"1091690":["waink","curiosity-belville-topiary"],"1091697":["waink","curiosity-big-entrance"],"1091698":["waink","vice-beach-6"],"1091646":["waink","mariana-20"],"1091658":["waink","lummox-3"],"1091703":["waink","kelly-15"],"1091695":["waink","curiosity-c0-b8-debris"],"1091694":["waink","curiosity-c0-b8-engine"],"1091696":["waink","curiosity-c0-b8-fairing"],"1091647":["waink","curiosity-camp-moonflower"],"1091681":["waink","vice-city-6"],"1091676":["waink","lummox-13"],"1091666":["waink","curiosity-christmas-house"],"1091682":["waink","vice-city-9"],"1091717":["waink","vice-city-12"],"1091651":["waink","curiosity-dead-sharks"],"1091642":["waink","curiosity-derelict-spy-vessel"],"1091685":["waink","curiosity-desert-island-piano"],"1091670":["waink","curiosity-deserted-home"],"1091653":["waink","curiosity-dino-golf"],"1091654":["waink","vice-city-1"],"1091683":["waink","vice-city-4"],"1091657":["waink","curiosity-fairy-lane"],"1091635":["waink","kelly-3"],"1091672":["waink","mariana-5"],"1091699":["waink","curiosity-fingerpost"],"1091686":["waink","vice-city-7"],"1091710":["waink","vice-city-11"],"1091652":["waink","curiosity-fossilized-prints"],"1091630":["waink","kelly-1"],"1091714":["waink","vice-city-10"],"1091693":["waink","curiosity-goose-key-carcass"],"1091648":["waink","lummox-1"],"1091701":["waink","lummox-7"],"1091665":["waink","curiosity-halloween-house"],"1091632":["waink","kelly-5"],"1091631":["waink","curiosity-hovercraft-crash"],"1091650":["waink","kelly-9"],"1091669":["waink","vice-city-3"],"1091660":["waink","curiosity-imperial-spanish-ruins"],"1091664":["waink","curiosity-intriguing-substance"],"1091667":["waink","lummox-8"],"1091688":["waink","lummox-9"],"1091634":["waink","vice-beach-1"],"1091680":["waink","lummox-15"],"1091649":["waink","vice-city-5"],"1091673":["waink","curiosity-lovers-lookout"],"1091659":["waink","curiosity-mermaid-display"],"1091675":["waink","kelly-2"],"1091713":["waink","lummox-18"],"1091677":["waink","lummox-5"],"1091645":["waink","vice-beach-5"],"1091668":["waink","curiosity-noflusher-homestead"],"1091633":["waink","kelly-8"],"1091679":["waink","lummox-14"],"1091678":["waink","mariana-12"],"1091684":["waink","curiosity-pet-cemetery"],"1091661":["waink","vice-city-8"],"1091708":["waink","curiosity-plunge-masters-deep-sea-chalet"],"1091702":["waink","vice-beach-4"],"1091689":["waink","curiosity-promotional-sand-vehicles"],"1091687":["waink","mariana-25"],"1091643":["waink","vice-city-2"],"1091711":["waink","curiosity-selkie-hole"],"1091662":["waink","kelly-11"],"1091700":["waink","curiosity-spaceship-house"],"1091671":["waink","leonard-2"],"1091718":["waink","lummox-6"],"1091709":["waink","mariana-10"],"1091716":["waink","mariana-3"],"1091644":["waink","mariana-8"],"1091705":["waink","kelly-16"],"1091674":["waink","mariana-6"],"1091706":["waink","kelly-10"],"1091707":["waink","curiosity-unidentified-animal-pen-uap"],"1091641":["waink","leonard-3"],"1091704":["waink","curiosity-vibrant-pond"],"1091712":["waink","vice-city-15"],"1091656":["waink","vice-beach-3"],"1091692":["waink","curiosity-wetman-bay-carcass"],"1091715":["waink","kelly-4"],"1091638":["waink","curiosity-wreck-of-the-meerwunder"]};
+const checklistGroups = { cards: 'card-sets', waink: 'waink-locations' };
+const checklistBack = details.querySelector('[data-checklist-back]');
+const initialList = new URL(location.href).searchParams.get('missing');
+const checklistPrefix = 'gta6-guides:reader:v1:';
+const activeList = document.createElement('button');
+activeList.className = 'map-checklist';
+activeList.type = 'button';
+activeList.hidden = true;
+query.closest('.map-search').append(activeList);
+let checkedItems = new Set();
+function refreshChecklist() {
+  const group = visitFilter.value;
+  activeList.hidden = !Object.hasOwn(checklistGroups,group);
+  const url = new URL(location.href);
+  if (activeList.hidden) url.searchParams.delete('missing');
+  else {
+    url.searchParams.set('missing',group);
+    activeList.textContent = visitFilter.selectedOptions[0].textContent + '  ×';
+    try {
+      const saved = JSON.parse(localStorage.getItem(checklistPrefix + group));
+      checkedItems = new Set(Array.isArray(saved?.done) ? saved.done : []);
+    } catch { checkedItems.clear(); }
+  }
+  if (location.href !== url.href) history.replaceState(history.state, '', url);
+}
+function includedInList(id) {
+  const group = visitFilter.value;
+  if (Object.hasOwn(checklistGroups,group)) {
+    const item = checklistPins[id];
+    return item?.[0] === group && !checkedItems.has(item[1]);
+  }
+  return group === 'all' || visited.has(id) === (group === 'visited');
+}
+function showChecklist(record) {
+  const item = record && checklistPins[record.id];
+  checklistBack.hidden = !item;
+  if (!item) return;
+  checklistBack.href = location.pathname.replace(/map\/(?:index\.html)?$/, 'collectibles/' + checklistGroups[item[0]] + '/#' + item[1]);
+}
+activeList.addEventListener('click', () => {
+  visitFilter.value = 'all';
+  updateResults();
+});
+if (Object.hasOwn(checklistGroups,initialList) && !new URL(location.href).searchParams.has('place')) visitFilter.value=initialList;
+window.addEventListener('storage', e => {
+  if (e.key === checklistPrefix + visitFilter.value || !e.key) updateResults();
+});
+window.addEventListener('pageshow', e => { if (e.persisted) updateResults(); });
+
+// END COLLECTIONS
 function placeUrl(record) {
   const url = new URL(location.href);
+  url.searchParams.delete('missing');
   if (record) url.searchParams.set('place', record.id);
   else url.searchParams.delete('place');
   return url;
@@ -454,6 +508,7 @@ function syncPlaceLanguageLinks(place) {
 }
 
 function showPlace(record) {
+  showChecklist(record);
   selected = record;
   details.hidden = !record;
   history.replaceState(history.state, '', placeUrl(record));
@@ -484,9 +539,10 @@ function updateResults({ keepList = false } = {}) {
   const match = record => terms.every(term => record.search.includes(term)) ||
     (compact.length > 1 && record.compact.includes(compact));
   const county = Number(countyFilter.value);
+  refreshChecklist();
   results = records.filter(record => activeTypes.has(record.category)
     && (!county || record.county === county)
-    && (visitFilter.value === 'all' || visited.has(record.id) === (visitFilter.value === 'visited'))
+    && includedInList(record.id)
     && match(record));
   if (terms.length) {
     const rank = record => {
@@ -509,7 +565,7 @@ function updateResults({ keepList = false } = {}) {
 function selectRecord(record, fromList) {
   showPlace(record);
   if (fromList) {
-    centerOn(record.x, record.y, Math.max(zoom, 3));
+    centerOn(record.x, record.y, Math.max(zoom, checklistPins[record.id] ? 10 : 3));
     if (smallScreen.matches) viewport.scrollIntoView({ block: 'center' });
   } else {
     drawMarkers();
@@ -622,6 +678,7 @@ map.addEventListener('click', async event => {
     const options = [...button.closest('[data-map-filter-group]').querySelectorAll('[data-category]:not([hidden])')];
     updateFilters(options, !options.some(option => activeTypes.has(option.dataset.category)));
   } else if (button.dataset.mapFilters) {
+    if (visitFilter.value in checklistGroups) visitFilter.value = 'all';
     updateFilters(filters.filter(option => !option.hidden), button.dataset.mapFilters === 'show');
   } else if (button.hasAttribute('data-map-save-filter')) {
     presetName.hidden = !presetName.hidden;

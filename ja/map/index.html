@@ -37,7 +37,7 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4153958256787466" crossorigin="anonymous"></script>
   <link rel="icon" href="../../assets/site-icon.png" type="image/png" sizes="96x96">
   <link rel="stylesheet" href="/site.css?v=a1f2b1952620">
-  <link rel="stylesheet" href="/map-preview.css?v=fc50e5631944">
+  <link rel="stylesheet" href="/map-preview.css?v=d1944c060a8a">
 </head>
 <body>
   <a class="skip-link" href="#main">本文へ移動</a>
@@ -62,7 +62,7 @@
         <summary>マーカーの絞り込み <span class="map-progress"></span></summary>
         <div class="map-filter-body">
           <div class="map-filter-actions"><button type="button" data-map-filters="show">すべて表示</button><button type="button" data-map-filters="hide">すべて非表示</button>
-          <select aria-label="訪問状況" data-map-visit><option value="all">すべての場所</option><option value="open">未訪問</option><option value="visited">訪問済み</option></select></div>
+          <select aria-label="訪問状況" data-map-visit><option value="all">すべての場所</option><option value="open">未訪問</option><option value="visited">訪問済み</option><!-- collections --><option value="cards">未チェックの地点を地図で見る · コレクションカードのセット</option><option value="waink">未チェックの地点を地図で見る · WAiNKの場所</option><!-- /collections --></select></div>
           <div class="map-filter-actions">
             <select aria-label="郡" data-map-county><option value="0">すべての郡</option><option value="1">Mariana County</option><option value="2">Vice-Dale County</option><option value="3">Kelly County</option><option value="4">Leonard County</option><option value="5">Lummox County</option></select>
             <label class="map-borders-toggle"><input type="checkbox" data-map-borders> 境界を表示</label>
@@ -155,7 +155,7 @@
           <div class="map-detail-heading"><span class="map-detail-icon" aria-hidden="true"></span><div><h2></h2><p class="map-place-category"></p></div></div>
           <p class="map-area"></p>
           <p class="map-uncertain" hidden>コミュニティ情報に基づく未確認の場所</p>
-          <div class="map-detail-actions"><label><input type="checkbox" data-map-complete> 訪問済みにする</label><button type="button" data-map-share>リンクをコピー</button></div>
+          <!-- collections --><a data-checklist-back hidden>リストを開く →</a><!-- /collections --><div class="map-detail-actions"><label><input type="checkbox" data-map-complete> 訪問済みにする</label><button type="button" data-map-share>リンクをコピー</button></div>
           <input type="url" class="map-share-url" aria-label="場所のリンク" readonly hidden>
           <details class="map-notes"><summary>メモ</summary><textarea aria-label="この場所の個人メモ" maxlength="500" rows="2" placeholder="この端末に保存"></textarea></details>
         </section>
@@ -177,6 +177,6 @@
   </div></footer>
 
 
-  <script type="module" src="/map-preview.js?v=a99e43ea34af"></script>
+  <script type="module" src="/map-preview.js?v=0a9d9288c6b4"></script>
 </body>
 </html>

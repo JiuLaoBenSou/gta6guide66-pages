@@ -126,3 +126,6 @@
 }
 
 .map-guide-hint{font-size:.875rem;padding:.65rem;border-left:2px solid var(--mint);background:#201829;line-height:1.5}.map-guide-hint[hidden]{display:none}
+/* checklist map */
+.map-tool .map-checklist {display:block; max-width:100%; margin-top:.45rem; padding:.45rem; font-size:.8rem; color:var(--mint); border:1px solid var(--map-border); background:var(--map-field); overflow-wrap:anywhere}
+.map-selected [data-checklist-back] {display:block; padding:.5rem 0; font-weight:bold; color:var(--mint)}

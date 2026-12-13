@@ -56,7 +56,7 @@
     const section = table ? node.closest(cards ? 'details' : 'section') : area;
     const id = cards ? heading?.id : dives ? 'dive-stop-' + (index + 1) : table ? 'completion-item-' + (index + 1) : node.id;
     const title = heading?.textContent.trim() || '';
-    const text = normalize([county, section?.firstElementChild?.textContent || '', id, node.dataset.originalTitle || "", node.textContent].join(' '));
+    const text = normalize([county, section?.firstElementChild?.textContent || '', id, node.dataset.originalTitle || "", node.textContent.replace(node.querySelector('.ct-pin')?.textContent || '', '')].join(' '));
     // The game numbers the artworks and notes independently of our route order.
     const number = art || bottles ? Number(id.split('-')[1]) : index + 1;
     return { node, index, heading, region, county, anchor, text, id, number, title, section };
@@ -90,8 +90,8 @@
   const bar = make('div', 'rt-bar');
   const score = make('strong', 'rt-score');
   const resume = button('rt-next', '', () => {
-    const pending = next();
-    if (pending) jumpTo(pending);
+    const pending = visibleNext();
+    if (pending) jumpTo(pending, !chapter);
   });
   const meter = make('progress', 'rt-meter');
   meter.setAttribute('aria-label', progress);
@@ -159,6 +159,36 @@
   });
   empty.append(noResults + ' ', clear);
   panel.append(input, controls, hint, empty);
+  const mapCount = document.querySelector('.ct-nav a[href*="missing="] span');
+  const mapped = mapCount ? rows.filter(row => row.node.querySelector('.ct-pin')) : [];
+  const areaRows = [];
+  const breakdown = make('details','rt-areas');
+  const remaining = make('summary','');
+  const leftLabel = document.querySelector('.ct-nav')?.dataset.left;
+  if (twoGoals && leftLabel) {
+    breakdown.append(remaining);
+    for (const option of [...counties.options].slice(1)) {
+      const members = rows.filter(row => row.county === option.value);
+      const action = button('rt-area', '', () => {
+        const first = members.find(row => !done.has(row.id));
+        if (!first) return;
+        input.value = '';
+        counties.value = option.value;
+        filter.checked = true;
+        jumpTo(first, true);
+      });
+      const count = make('b','');
+      action.append(make('span','',option.value),count);
+      breakdown.append(action);
+      areaRows.push({members,action,count});
+    }
+    panel.append(breakdown);
+  }
+  function visibleNext() {
+    if (chapter) return next();
+    const available = row => !row.node.hidden && !done.has(row.id);
+    return rows.find(row => row.index >= cursor && available(row)) || rows.find(available);
+  }
   if (!chapter || prologue) {
     body.prepend(bar, panel);
     if (prologue) {
@@ -245,8 +275,8 @@
     counties.value = '';
     if (!chapter) filter.checked = false;
   }
-  function jumpTo(row) {
-    clearFilters();
+  function jumpTo(row, keepFilters = false) {
+    if (!keepFilters) clearFilters();
     directory.open = false;
     if (chapter) revealed = Math.max(revealed, row.index);
     render();
@@ -299,6 +329,7 @@
   }
   function render() {
     if (cardGroups.length) updateSets();
+    if (mapCount) mapCount.textContent = '(' + mapped.filter(row => !done.has(row.id)).length + ')';
     const pending = next();
     const goalReached = done.size >= target;
     score.textContent = (goalReached ? '✓ ' : '') + done.size + ' / ' + target;
@@ -308,6 +339,12 @@
     resume.textContent = pending ? go + ' ' + '#' + pending.number + ' →' : complete;
     storage.textContent = local ? onDevice : temporary;
     if (twoGoals) {
+      remaining.textContent = leftLabel + ' ' + Math.max(0,target - done.size);
+      for (const { members, action, count } of areaRows) {
+        const missing = members.filter(row => !done.has(row.id)).length;
+        action.disabled = !missing;
+        count.textContent = missing ? missing + ' →' : '✓';
+      }
       goals.children[0].setAttribute('aria-pressed', target === 100);
       goals.children[1].setAttribute('aria-pressed', target === rows.length);
     }
@@ -388,6 +425,11 @@
       directory.hidden = !count;
     }
     empty.hidden = count > 0;
+    if (!chapter) {
+      const visible = visibleNext();
+      resume.disabled = !visible;
+      resume.textContent = visible ? go + ' #' + visible.number + ' →' : pending ? '—' : complete;
+    }
     resetSearch.hidden = !count || !(query || counties.value || !chapter && filter.checked);
     counter.textContent = count + ' / ' + rows.length;
   }

@@ -37,7 +37,7 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4153958256787466" crossorigin="anonymous"></script>
   <link rel="icon" href="../../assets/site-icon.png" type="image/png" sizes="96x96">
   <link rel="stylesheet" href="/site.css?v=a1f2b1952620">
-  <link rel="stylesheet" href="/map-preview.css?v=fc50e5631944">
+  <link rel="stylesheet" href="/map-preview.css?v=d1944c060a8a">
 </head>
 <body>
   <a class="skip-link" href="#main">Ir para o conteúdo</a>
@@ -62,7 +62,7 @@
         <summary>Filtros de marcadores <span class="map-progress"></span></summary>
         <div class="map-filter-body">
           <div class="map-filter-actions"><button type="button" data-map-filters="show">Mostrar tudo</button><button type="button" data-map-filters="hide">Ocultar tudo</button>
-          <select aria-label="Status da visita" data-map-visit><option value="all">Todos os locais</option><option value="open">Não visitados</option><option value="visited">Visitados</option></select></div>
+          <select aria-label="Status da visita" data-map-visit><option value="all">Todos os locais</option><option value="open">Não visitados</option><option value="visited">Visitados</option><!-- collections --><option value="cards">Mapa · locais pendentes · Conjuntos de cartas</option><option value="waink">Mapa · locais pendentes · Locais WAiNK</option><!-- /collections --></select></div>
           <div class="map-filter-actions">
             <select aria-label="Condado" data-map-county><option value="0">Todos os condados</option><option value="1">Mariana County</option><option value="2">Vice-Dale County</option><option value="3">Kelly County</option><option value="4">Leonard County</option><option value="5">Lummox County</option></select>
             <label class="map-borders-toggle"><input type="checkbox" data-map-borders> Mostrar limites</label>
@@ -155,7 +155,7 @@
           <div class="map-detail-heading"><span class="map-detail-icon" aria-hidden="true"></span><div><h2></h2><p class="map-place-category"></p></div></div>
           <p class="map-area"></p>
           <p class="map-uncertain" hidden>Local da comunidade não confirmado</p>
-          <div class="map-detail-actions"><label><input type="checkbox" data-map-complete> Marcar como visitado</label><button type="button" data-map-share>Copiar link</button></div>
+          <!-- collections --><a data-checklist-back hidden>Abrir lista →</a><!-- /collections --><div class="map-detail-actions"><label><input type="checkbox" data-map-complete> Marcar como visitado</label><button type="button" data-map-share>Copiar link</button></div>
           <input type="url" class="map-share-url" aria-label="Link do local" readonly hidden>
           <details class="map-notes"><summary>Minha nota</summary><textarea aria-label="Nota pessoal para este local" maxlength="500" rows="2" placeholder="Salva neste dispositivo"></textarea></details>
         </section>
@@ -177,6 +177,6 @@
   </div></footer>
 
 
-  <script type="module" src="/map-preview.js?v=a99e43ea34af"></script>
+  <script type="module" src="/map-preview.js?v=0a9d9288c6b4"></script>
 </body>
 </html>

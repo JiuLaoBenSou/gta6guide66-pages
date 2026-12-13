@@ -1,0 +1,28 @@
+.ct-nav, .ct-board {
+  display:flex; align-items:center; flex-wrap:wrap; gap:.25rem 1rem;
+  border-block:1px solid var(--line,#493850); margin:1rem 0; padding:.4rem 0;
+  font-size:.9rem; line-height:1.4;
+}
+.ct-nav a, .ct-board a, a.ct-pin { color:var(--mint,#92eadf); padding:.6rem 0; overflow-wrap:anywhere }
+.ct-board {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:0;align-items:stretch;gap:.65rem}
+.ct-board a {display:flex;flex-direction:column;justify-content:space-between;gap:.4rem;padding:.72rem;background:#201628;position:relative;text-decoration:none}
+.ct-board a[data-goal]::after {content:'';position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(90deg,var(--mint,#92eadf) var(--ct-progress,0%),#55445d 0)}
+.ct-board a:hover {background:#37203c}
+.ct-board .ct-overview {grid-column:1/-1;background:none;padding:0;font-weight:bold}
+.ct-board b {font:bold 1.04rem/1.3 var(--mono,monospace);color:var(--ink,#fff)}
+a.ct-pin {display:block;width:fit-content;font-size:.88rem;font-weight:bold}
+.rt-areas {margin-top:.7rem;padding-top:.5rem;border-top:var(--rt-border)}
+.rt-areas summary {color:var(--rt-hot);font-weight:bold;cursor:pointer;min-height:2rem}
+.rt-active .rt-area {width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:.4rem;border-top:var(--rt-border);font-size:.92rem}
+.rt-area b {color:var(--rt-accent);white-space:nowrap}
+.rt-area:disabled {opacity:.65;cursor:default}
+.rt-area:not(:disabled):hover {background:#342134}
+@media(max-width:680px){.ct-board{grid-template-columns:repeat(2,minmax(0,1fr))}.ct-nav{gap:0 .85rem}}
+
+.ct-overview {display:block; margin:1.2rem 0 .7rem; font-weight:bold; color:var(--mint)}
+.ct-overview + .vx-stops {grid-template-columns:repeat(2,minmax(0,1fr))}
+.ct-overview + .vx-stops a:first-child {grid-column:auto}
+.ct-overview + .vx-stops a {padding-top:2.8rem}
+.vx-stops .vx-waink {--accent:var(--mint);background-image:url('/assets/screenshots/guide-steps/pet-cemetery-scan.webp')}
+.vx-stops .ct-value {position:absolute;inset:.6rem .6rem auto auto;font:bold .88rem/1.4 var(--mono,monospace);color:var(--ink);background:#110c1bec;padding:.18rem .5rem;border-radius:.2rem}
+.vx-stops a:after {content:'';position:absolute;inset:auto 0 0; height:3px;background:linear-gradient(90deg,var(--accent) var(--ct-progress,0%),#55445d 0)}
