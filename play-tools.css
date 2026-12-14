@@ -1,0 +1,62 @@
+.header-brand-row{position:relative}
+.header-tools{align-items:center}
+.play-dock{margin:0;padding:0}
+.play-dock summary{display:flex;align-items:center;gap:.4rem;list-style:none;cursor:pointer;background:#83f3df;color:#120d1a;font:800 .9rem/1.1 var(--text);padding:.52rem .77rem;border-radius:4px}
+.play-dock summary:hover,.play-dock[open] summary{background:#ffd097}
+.play-dock summary::-webkit-details-marker{display:none}
+.play-ico{width:1.32rem;height:1.32rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.play-pop{position:absolute;z-index:15;top:calc(100% - 3px);right:0;width:min(100%,24rem);max-height:78dvh;overflow:auto;padding:1rem;background:#191222;border:1px solid #654261;border-top:3px solid #80fce0;box-shadow:0 1rem 3rem #000a}
+.play-heading{display:flex;align-items:center;gap:.54rem;font:800 1.15rem/1.2 var(--text);color:#fff5f0}
+.play-heading .play-ico{color:#82f6e2;width:1.6rem;height:1.6rem}
+.play-intro small{display:block;color:#e1cada;font:400 .83rem/1.45 var(--text);margin-top:.28rem}
+.play-pop .play-intro{margin-bottom:.9rem}
+.play-dock .play-pop a,.play-strip a{display:flex;align-items:center;text-decoration:none;gap:.7rem;min-height:46px;padding:.45rem .4rem;position:relative;color:#fff5f0;font:bold .92rem/1.3 var(--text);border-top:1px solid #50344e;overflow-wrap:anywhere}
+.play-pop a:last-child{color:var(--mint);justify-content:space-between}
+.play-pop a:hover,.play-strip a:hover{background:#372039;color:white}
+.play-entry{--accent:#ffa477;--tracked:0%}
+.play-entry:is(.pc-flamingos,.pc-ahol,.pc-map){--accent:#ff94c7}
+.play-entry:is(.pc-cards,.pc-fishing,.pc-waink){--accent:#79efe1}
+.play-entry:is(.pc-dives,.pc-bottles){--accent:#c3b1ff}
+.play-entry .play-ico{color:var(--accent)}
+.play-entry b{margin-left:auto;color:var(--accent);font:700 .82rem var(--mono);white-space:nowrap}
+.play-entry:after{position:absolute;content:'';inset:auto 0 0;height:2px;background:linear-gradient(to right,var(--accent) var(--tracked),transparent var(--tracked))}
+.play-strip{display:grid;grid-template-columns:1.27fr repeat(3,1fr);background:linear-gradient(105deg,#203339,#1d1427 42%,#28162a);border-block:1px solid #554059;border-left:3px solid #82f6e2;margin-top:.78rem;align-items:stretch}
+.play-strip .play-intro{padding:.8rem 1rem;align-self:center}
+.play-strip a{border:0;border-left:1px solid #594058;padding:.78rem 1rem;display:grid;grid-template-columns:auto 1fr;gap:.2rem .78rem;align-content:center;font-size:1rem;min-width:0}
+.play-strip b{margin:0;font-size:.88rem}
+.play-strip a .play-ico{grid-row:span 2;width:1.85rem;height:1.85rem}
+.play-strip a:after{height:3px}
+@media(max-width:930px){
+.play-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
+.play-strip .play-intro{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:.2rem .8rem;padding:.62rem .8rem}
+.play-strip .play-intro small{margin:0}
+.play-strip a{border-top:1px solid #50344e;padding:.6rem .75rem;font-size:.9rem}
+.play-strip a:first-of-type{border-left:0}}
+@media(max-width:760px){
+.play-dock summary{min-height:34px;padding:.36rem .48rem;font-size:.78rem}
+.header-tools>.play-dock summary svg{width:1rem;height:1rem}
+.header-brand-row .header-tools{flex-wrap:nowrap;gap:.36rem}
+.header-brand-row .brand{white-space:nowrap}
+.header-tools>a{font-size:0;gap:0;min-width:28px;justify-content:center}
+.header-tools>a svg.guide-icon{width:1.05rem;height:1.05rem}
+}
+@media(max-width:570px){
+.play-strip .play-heading{font-size:1rem}
+.play-strip .play-intro small{font-size:.77rem}
+.play-strip a{display:flex;flex-direction:column;text-align:center;gap:.34rem;padding:.58rem .12rem;font-size:.8rem;justify-content:start}
+.play-strip b{margin-top:auto;font-size:.76rem}
+.play-strip a .play-ico{width:1.5rem;height:1.5rem}
+.play-dock summary svg{display:none}
+.header-brand-row .header-tools:has(.play-dock){gap:.22rem}
+.header-brand-row .header-tools>a,.header-brand-row .header-tools .vx-menu{min-width:1.72rem}
+}
+@media(max-width:410px){
+.header-brand-row:has(.play-dock) .brand{font-size:0;gap:0}
+.header-brand-row:has(.play-dock) .brand .mark{font-size:1.12rem}
+.header-brand-row .header-tools:has(.play-dock){justify-content:space-between;flex:1;margin-left:.45rem}
+}
+@media(max-width:355px){
+.header-brand-row .header-tools:has(.play-dock){margin:0;gap:.12rem}
+.play-dock summary{font-size:.73rem;padding-inline:.3rem}
+.language-switch summary .guide-icon{display:none}
+}
