@@ -1,0 +1,24 @@
+.g6-jump{display:flex;flex-wrap:wrap;gap:.55rem;margin:.8rem 0 1.2rem;align-items:stretch}
+.g6-jump a,.g6-map,.trip-now button{display:inline-flex;align-items:center;justify-content:center;padding:.55rem .85rem;min-height:44px;box-sizing:border-box;font:inherit;font-size:.93rem;font-weight:700;text-decoration:none;cursor:pointer;color:var(--mint,#8bfce9);background:#21182e;border:1px solid #584561;border-radius:5px;max-width:100%;overflow-wrap:anywhere}
+.g6-jump a:hover,.g6-map:hover,.trip-now button:enabled:hover{border-color:#8bfce9;color:white}
+.g6-map{margin:.45rem 0}
+.g6-cash{margin:.65rem 0 1rem;line-height:1.5}
+.g6-cash div{display:grid;grid-template-columns:minmax(4.4rem,23%) 1fr;gap:1rem;padding:.8rem 0;border-top:1px solid #503a55;overflow-wrap:anywhere}
+.g6-cash dt{color:#ffad82;font-weight:bold}.g6-cash dd{margin:0}
+.trip-now{padding:1rem 0 .45rem;overflow-wrap:anywhere}
+.trip-now output{display:block;font-size:1.13rem;font-weight:bold}
+.trip-now progress{display:block;accent-color:#ff8cb9;width:100%;height:10px;margin:.65rem 0}
+.trip-now button{margin:0 .55rem .35rem 0}
+.trip-now button:first-of-type{background:#91f4e6;color:#140e1b}
+.trip-now button:first-of-type:enabled:hover{color:#140e1b;background:#c0fff7}
+.trip-now button:disabled{cursor:default;opacity:.55}
+.trip-now small{display:block;color:#ebd6ed;margin-bottom:.6rem}
+#road-trip-stops .trip-target{box-shadow:inset 3px 0 #80ffee;color:#91f4e6}
+#road-trip-stops label{display:flex;gap:.5rem;align-items:center;min-height:44px;cursor:pointer}
+#road-trip-stops input{width:18px;height:18px;flex:none}
+.g6-scenes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:.8rem 0 1.2rem}
+.g6-scenes a.spot-pic{display:block;width:100%;height:auto;color:#90f6e9;overflow-wrap:anywhere;font-weight:bold;text-decoration:none}
+.g6-scenes a.spot-pic img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;margin-bottom:.25rem}
+.g6-scenes a.spot-pic:hover{color:white}
+.rt-controls .rt-region{min-width:0;max-width:100%}
+@media(max-width:560px){.g6-scenes{grid-template-columns:1fr 1fr}.g6-scenes a:first-child{grid-column:span 2}.g6-cash div{grid-template-columns:1fr;gap:.2rem}.g6-jump a{flex:1 1 auto}}

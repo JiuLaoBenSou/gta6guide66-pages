@@ -51,7 +51,7 @@
     const heading = node.querySelector(table || fishing ? 'th' : chapter ? 'h2' : 'strong') || (prologue ? make('strong', '', document.querySelector('h1').textContent) : null);
     const region = birds || dives || art ? node.parentElement.previousElementSibling : null;
     const area = waink ? node.closest('section.waink-area') : null;
-    const county = (area?.querySelector('h2') || region)?.textContent.split('·')[0].trim() || '';
+    const county = fishing ? node.cells[1].textContent.trim() : (area?.querySelector('h2') || region)?.textContent.split('·')[0].trim() || '';
     const anchor = chapter && !prologue ? nav?.querySelector('a[href="#' + node.id + '"]') : null;
     const section = table ? node.closest(cards ? 'details' : 'section') : area;
     const id = cards ? heading?.id : dives ? 'dive-stop-' + (index + 1) : table ? 'completion-item-' + (index + 1) : node.id;
@@ -124,14 +124,15 @@
   const hint = make('div', 'rt-hint');
   counter.setAttribute('aria-live', 'polite');
   hint.append(counter, storage);
-  if (birds || waink || art) {
+  if (birds || waink || art || fishing) {
     const allObjects = {
       en:'All objects', 'zh-hans':'全部物品', 'zh-hant':'全部物品', es:'Todos los objetos',
       'pt-br':'Todos os objetos', it:'Tutti gli oggetti', ko:'모든 물건', ru:'Все предметы',
       de:'Alle Objekte', fr:'Tous les objets', pl:'Wszystkie przedmioty', ja:'全オブジェクト', tr:'Tüm nesneler'
     };
-    counties.setAttribute('aria-label', filters);
-    counties.add(new Option(art ? allObjects[lang === 'es-es' ? 'es' : lang] : all, ''));
+    const lureLabel = fishing && document.querySelector('#fishing-hotspot-table').dataset.lures;
+    counties.setAttribute('aria-label', lureLabel || filters);
+    counties.add(new Option(lureLabel || (art ? allObjects[lang === 'es-es' ? 'es' : lang] : all), ''));
     for (const county of new Set(rows.map(row => row.county))) if (county) counties.add(new Option(county, county));
     if (twoGoals) for (const n of [100, rows.length]) {
       goals.append(button('rt-goal', n === 100 ? story : full.replace('125', String(n)), () => {
