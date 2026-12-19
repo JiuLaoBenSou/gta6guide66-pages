@@ -1,0 +1,15 @@
+.guide-pins{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0;align-items:center}
+.guide-pins a,.route-checks a{display:inline-flex;align-items:center;min-height:42px;padding:.38rem .8rem;border:1px solid var(--line);background:var(--panel);color:var(--mint);text-decoration:none;overflow-wrap:anywhere;max-width:100%}
+.guide-pins a:hover,.route-checks a:hover{border-color:var(--mint)}
+.route-checks,.secret-filter{padding:1rem;background:var(--panel);border-left:3px solid var(--mint);margin:0 0 1rem;overflow-wrap:anywhere}
+.route-checks output,.secret-filter output{color:var(--mint);font-variant-numeric:tabular-nums;margin-inline-start:.55rem}
+.route-checks label{display:flex;align-items:center;gap:.7rem;cursor:pointer;min-height:44px;flex:1}
+.route-checks input{width:1.2rem;height:1.2rem;accent-color:var(--mint);flex-shrink:0}
+.route-checks div{display:flex;gap:1rem;align-items:center;padding:.28rem 0;border-top:1px solid var(--line)}
+.route-checks div:first-of-type{margin-top:.65rem}
+.route-checks small{display:block;margin-top:.4rem}
+.secret-filter input{width:100%;display:block;font:inherit;color:inherit;background:#100b18;border:1px solid var(--line);padding:.65rem;margin:.5rem 0}
+.secret-filter output{margin:0}
+.secret-filter+.jump a[hidden]{display:none}
+.secret-filter+.jump a{overflow-wrap:anywhere;max-width:100%}
+.route-checks:not([hidden]) + [data-repairs] a:not(:last-child){display:none}
