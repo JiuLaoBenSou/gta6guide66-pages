@@ -1,0 +1,16 @@
+.pad24[hidden]{display:none}
+.switch24,.switch24>div{display:flex;gap:.45rem;flex-wrap:wrap}
+.switch24{margin-top:1rem;justify-content:space-between}
+.switch24 button{min-height:44px;padding:.45rem .8rem;background:#100c16;border:1px solid var(--line);color:inherit;font:inherit;cursor:pointer}
+.switch24 button[aria-pressed=true]{background:var(--mint);color:#110c18;font-weight:700}
+.pad24 dl{display:grid;grid-template-columns:minmax(0,1fr) auto}
+.pad24 dt,.pad24 dd{margin:0;border-bottom:1px solid var(--line);padding:.6rem 0}
+.pad24 dd{color:var(--mint);font-weight:700;min-width:3rem;text-align:center}
+.quick20 .games24{padding:0;list-style:none}
+.games24 li{border-bottom:1px solid var(--line)}
+.games24 .pin20{justify-content:space-between}
+.quick20 .jump{display:flex;gap:.8rem;flex-wrap:wrap}
+.quick20 figure img{max-width:100%;height:auto}
+.quick20 .tally20{margin:.6rem 0}
+.quick20 .progress20{justify-content:space-between}
+.quick20 .pin20 a:focus-visible,.quick20 button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
