@@ -24,6 +24,8 @@ a:hover { text-decoration-thickness: 2px; }
 .skip-link:not(:focus) { transform: translateY(-180%); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .shell { max-width: 87rem; margin: auto; padding-inline: clamp(1rem, 3.5vw, 3rem); }
+/* Constrain all guide panels, including tools inserted beside the article. */
+main.shell:has(> .article-head) { box-sizing: content-box; max-width: 56rem; }
 
 .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 2rem; padding-block: .9rem; }
 .site-header, .site-footer { background: #120d1a; }
