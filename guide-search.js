@@ -73,6 +73,85 @@
   topic(wildlife, 'bret|布雷特|ブレット|legendary hunter|传奇猎人|傳奇獵人|cazador legendario|cacciatore leggendario|легендарный охотник|전설의 사냥꾼');
   topic('cheats/', 'cheats|cheat codes|作弊码|作弊碼|密技|チート|trucos|truques|codes de triche|kody|hileler|trucchi|читы|치트키');
 
+  topic('weather/', 'weather|天氣|天气|天気|meteo|clima|tempo|wetter|pogoda|hava durumu|погода|날씨');
+  topic('meditation/', 'meditation|meditate|冥想|瞑想|meditación|meditação|meditazione|medytacja|meditasyon|медитация|명상');
+  topic('shooting-ranges/', 'shooting range|firing range|gun range|射击场|射擊場|射撃場|campo de tiro|stand de tir|schießstand|strzelnica|poligono di tiro|atış poligonu|тир|사격장');
+
+  // Resolve section links relative to the localized guide, even when its
+  // search index only contains the page. Never infer an ID from free text.
+  function section(path, id) {
+    const page = pages.find(e => e.href.endsWith('/' + path + '/'));
+    if (!page) return;
+    if (!id) return page;
+    return indexed.find(e => e.href.endsWith('/' + path + '/#' + id))
+      ?? {...page, href: page.href + '#' + id};
+  }
+
+  topic('home-repairs/', '家の修理');
+  topic('stunt-jumps/', 'スタントジャンプ');
+  topic('challenges/', 'challenge guide|challenges');
+  topic('collectibles/waink-locations/', 'waink');
+
+  // Accept one missing, extra or mistyped letter only for a unique long alias.
+  function nearTopic(q) {
+    if (!/^[a-z]{7,32}$/.test(q)) return;
+    let match;
+    for (const [alias, page] of topics) {
+      if (!/^[a-z]{7,}$/.test(alias) || Math.abs(alias.length - q.length) > 1) continue;
+      let i = 0;
+      while (i < q.length && q[i] === alias[i]) i++;
+      if (q.slice(i + Number(q.length >= alias.length)) !== alias.slice(i + Number(alias.length >= q.length))) continue;
+      if (match && match !== page) return;
+      match = page;
+    }
+    return match;
+  }
+
+  function intent(q) {
+    if (/^(?:919|nine1nine) *(?:位置|在哪|酒吧|夜店|俱乐部|俱樂部|地图|地圖|map)?$|^(?:g?como (?:ir|llegar) a |donde (?:esta|queda) )nine1nine$/.test(q))
+      return section('exploration/club-locations', 'nine1nine');
+    if (/^(?:77 *)?不死鳥(?: *任務)?$|^(?:偷|找出)不死鳥$/.test(q)) return section('missions/unwanted-attention');
+    const chapter = q.match(/^(?:chapter|チャフター|第)? *([0-5]) *章?$/);
+    if (chapter && q !== chapter[1]) return section('campaign/chapter-' + chapter[1]);
+    const cashChapter = q.match(/\bchapter ([123])\b/);
+    if (cashChapter && /\b(?:stash|store|save|deposit)\b/.test(q) && /\b(?:cash|money)\b/.test(q) && !/\d/.test(q.replace(cashChapter[0], '')))
+      return section('money-and-banking', ['floorboard-stash', 'chapter-2-cash', 'chapter-3-cash'][cashChapter[1] - 1]);
+
+    // A court can have several hoop numbers. Use the same grouping as the guide.
+    const hoop = q.match(/^(?:basketball )?hoop (?:location |number )?([0-9]{1,2})(?: [a-z ]+ county)?$/);
+    if (hoop) {
+      const n = Number(hoop[1]);
+      const shared = {20:17,49:38,57:55,59:42,63:62,64:17,70:38,71:67,72:55,73:55,
+        75:31,76:38,80:17,83:82,88:87,89:87,91:90,92:90,93:90,98:86};
+      const match = section('basketball-hoops', 'court-' + (shared[n] ?? n));
+      if (match) return {...match, title: '#' + n + ' · ' + match.title};
+    }
+    // Unknown numbers and error codes must not degrade to a generic topic.
+    if (/\p{N}/u.test(q)) return;
+    if (/\b(?:cash|money|stash|buck ?me)\b/.test(q)) {
+      if (/\b(?:bag|bags|marked bills|loot)\b/.test(q)) return section('money-and-banking', 'chapter-3-cash');
+      if (/\b(?:family savings|family account)\b/.test(q)) return section('money-and-banking', 'family-savings');
+      if (/\b(?:deposit|bank|atm|withdraw|buck ?me)\b/.test(q) && /\b(?:cash|money|stash|full|transfer|deposit|withdraw)\b/.test(q))
+        return section('money-and-banking', 'unlock-buckme');
+      if (/\b(?:stash(?:ing|ed)?|stor(?:e|ing|age)|floorboards?)\b/.test(q) && /\b(?:money|cash)\b/.test(q))
+        return section('money-and-banking', 'floorboard-stash');
+    }
+    if (/ヘリカンハレー *前哨|verlassene forschungsstation|abandoned research (?:facility|station)|(?:outpost|placowka).*pelican valley|pelican valley.*(?:outpost|safe|code|password)|(?:blue )?crab (?:safe|puzzle)|(?:access|unlock|open) the boat ?house/.test(q))
+      return section('exploration/pelican-valley-outpost', 'crab-locks');
+    if (/plane crash|crashed plane|abgesturztes flugzeug|rozbity samolot|飛行機 *墜落|墜落した飛行機|pilot.*frogswater|ハイロットを調へろ/.test(q))
+      return section('exploration/plane-crash', /pilot|ハイロット/.test(q) ? 'check-the-pilot' : 'find-the-wreck');
+    if (/^(?:ウァモス|vamos) *(?:ハスワート|暗証番号|code|password)$/.test(q)) return section('door-codes', 'vamos-garage');
+    if (/^(?:怎么|如何)?(?:修理|维修|修复)(?:前门)?台阶$/.test(q)) return section('home-repairs', 'steps');
+    if (/^aranma seviyesi (?:dusurme|nasil dusurulur)$/.test(q)) return section('wanted-heat');
+    if (/\b(?:shooting|gun|firing) ranges?\b|gold in all ranges|射撃場|射击场|射擊場/.test(q))
+      return section('shooting-ranges', /gold|score|medal|金牌/.test(q) ? 'gold-results' : 'waiver-pass');
+    if (/\b(?:meditat(?:e|ion|ing)|meditazione|meditacion|meditacao)\b|瞑想|冥想/.test(q))
+      return section('meditation', /location|spot|where|rocce|位置|場所/.test(q) ? 'meditation-locations' : /breath|呼吸/.test(q) ? 'breathe-out' : 'first-meditation');
+    if (/\b(?:pilot pete|pete s delivery|pete missions)\b/.test(q)) return section('pilot-pete-deliveries');
+    if (/\bw(?:ay|y)mans?\b.*\bcars?\b|\bwyman s? ?cars?\b/.test(q)) return section('collectibles/wymans-classic-cars');
+    if (/^(?:en |para )?que (?:consolas|xbox).*jugar|^en cuales xbox|^plataformas oficiales/.test(q)) return section('release-and-platforms');
+  }
+
   function preferred(query) {
     // normalize() folds accents and kana voicing marks before pattern matching.
     const plain = query.replace(/^(?:how (?:do i |can i |to )?|where (?:do i |can i |are |is )|stuck (?:on|in) |donde (?:estan |encontrar )?|dove (?:sono |trovare )?|где (?:наити )?|como |come |怎么找|怎么|怎麼|如何|在哪[里裡]?(?:找)?) */u, '')
@@ -111,7 +190,7 @@
       return;
     }
 
-    const clean = query.replace(/\bgta *(6|vi)(?= |$|[\u3000-\u9fff])/g, '').trim();
+    const clean = query.replace(/(?:\b(?:gta|grand theft auto)|クラセフ) *(?:6|vi)(?= |$|[\u3000-\u9fff])/g, ' ').replace(/ +/g, ' ').trim();
     const first = preferred(clean);
     const terms = clean.split(' ').filter(Boolean);
     const words = locale.startsWith('en') ? terms.filter(word => !commonWords.has(word)) : terms;
@@ -129,7 +208,10 @@
         return { entry, rank: exactTitle + titleMatches + phraseMatch };
       })
       .sort((left, right) => right.rank - left.rank);
-    if (first) ranked.unshift({entry: first});
+    const cashQuestion = /\b(?:cash|money)\b/.test(clean) && /\b(?:stash|bags?)\b/.test(clean);
+    const fallback = !ranked.length || (cashQuestion && ranked[0].entry.name !== query);
+    const best = first || (fallback && (intent(clean) || nearTopic(clean)));
+    if (best) ranked.unshift({entry: best});
     // Keep the best result for each URL. Show a guide before its subtopics for
     // broad queries while keeping exact mission titles and codes discoverable.
     const seen = new Set();
