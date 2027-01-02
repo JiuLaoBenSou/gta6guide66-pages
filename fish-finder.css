@@ -1,0 +1,9 @@
+#fish-finder{scroll-margin-top:6rem;border-block:1px solid var(--line);padding:1rem 0;margin-block:1rem}
+#fish-finder h2{margin:0;color:var(--mint)}
+#fish-finder p{margin:.45rem 0 1rem;line-height:1.5}
+#fish-finder div{display:flex;flex-wrap:wrap;gap:.6rem}
+#fish-finder select,#fish-finder button{min-height:46px;max-width:100%;padding:.5rem .75rem;border:1px solid var(--mint);font:inherit;border-radius:3px}
+#fish-finder select{flex:2 1 17rem;min-width:0;background:#100c17;color:#fff}
+#fish-finder button{flex:1 1 auto;background:var(--mint);color:#100c17;cursor:pointer;font-weight:bold}
+#fish-finder button:hover{background:#fff}
+#fish-finder :focus-visible{outline:2px solid var(--pink);outline-offset:3px}
